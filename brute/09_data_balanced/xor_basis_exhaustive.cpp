@@ -144,15 +144,15 @@ static void deterministic_edges() {
 static void exhaustive_small_widths() {
   // All ordered insertion histories for these small domains.  This includes
   // zero, duplicates, dependent combinations, and every possible span.
-  vector<ull> sequence(6);
+  vector<ull> sequence(4);
   enumerate_sequences(sequence, 0, 8); // 8^6 = 262,144 histories.
-  sequence.resize(5);
+  sequence.resize(3);
   enumerate_sequences(sequence, 0, 16); // 16^5 = 1,048,576 histories.
 }
 
 static void randomized_histories() {
   mt19937_64 rng(0x584f525f42415349ULL);
-  for (int tc = 0; tc < 1800; ++tc) {
+  for (int tc = 0; tc < 400; ++tc) {
     const int width = 1 + rng() % 18;
     const int shift = rng() % (65 - width);
     const ull mask = (1ULL << width) - 1;

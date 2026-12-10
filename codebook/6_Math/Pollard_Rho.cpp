@@ -1,6 +1,6 @@
 map<ll, int> cnt; // Clear per input; exact mul(a,b,n).
 void PollardRho(ll n) { // 1<=n<=LLONG_MAX; correct prime()
-  if (int e = __builtin_ctzll(n)) cnt[2] += e, n >>= e;
+  if (int e = countr_zero(0ULL + n)) cnt[2] += e, n >>= e;
   if (n == 1) return;
   if (prime(n)) return ++cnt[n], void();
   ll x=0, y=0, q=1, d=1, seed=1; int batch=1;
@@ -10,9 +10,7 @@ void PollardRho(ll n) { // 1<=n<=LLONG_MAX; correct prime()
     for (int i = 0; i < batch; ++i) {
       if (x == y) { x = seed = (seed + 1) % n; y = f(x); }
       ll t = mul(q, abs(x - y), n);
-      if (t) q = t; // q!=0 ensures gcd(q,n)<n.
-      x = f(x), y = f(f(y));
-    } d = gcd(q, n); batch = min(64, batch * 2);
-  }
-  PollardRho(d), PollardRho(n / d);
-}
+      if (t) q = t; // q!=0 => gcd(q,n)<n
+      x = f(x), y = f(f(y)); }
+    d = gcd(q, n); batch = min(64, batch * 2); }
+  PollardRho(d), PollardRho(n / d); }

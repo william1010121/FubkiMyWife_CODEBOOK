@@ -10,7 +10,7 @@ using namespace std;
   exit(1);
 }
 
-static void check_all(Sparse_table &st, const vector<int> &a, int tc) {
+static void check_all(SparseTable<int> &st, const vector<int> &a, int tc) {
   const int n = (int)a.size();
   for (int l = 0; l < n; ++l) {
     int want = numeric_limits<int>::min();
@@ -23,10 +23,7 @@ static void check_all(Sparse_table &st, const vector<int> &a, int tc) {
 }
 
 static void run_case(const vector<int> &a, int tc) {
-  int data[MAXN] = {};
-  copy(a.begin(), a.end(), data);
-  Sparse_table st;
-  st.init((int)a.size(), data);
+  SparseTable<int> st(a);
   check_all(st, a, tc);  // includes singleton, full, duplicate, and negative ranges
 }
 

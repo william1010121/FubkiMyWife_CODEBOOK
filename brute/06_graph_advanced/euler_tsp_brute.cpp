@@ -52,15 +52,20 @@ int main() {
     int n = rng() % 7 + 1; bool cyc = rng() % 2;
     vector<vector<ll>> d(n, vector<ll>(n));
     for (auto &r : d) for (ll &x : r)
-      x = rng() % 5 ? ll(rng() % 100) : INF;
+      x = rng() % 5 ? ll(rng() % 100) - (tc % 2 ? 50 : 0) : INF;
     auto [c, ord] = tsp(d, cyc);
     vector<int> p(n); iota(ALL(p), 0); ll best = INF;
     do {
       if (cyc && p[0]) continue;
-      ll s = 0;
-      for (int i = 0; i + 1 < n; ++i) s = min(INF, s + d[p[i]][p[i+1]]);
-      if (cyc && n > 1) s = min(INF, s + d[p[n-1]][p[0]]);
-      best = min(best, s);
+      ll s = 0; bool ok = true;
+      for (int i = 0; i + 1 < n; ++i)
+        if (d[p[i]][p[i+1]] >= INF) ok = false;
+        else s += d[p[i]][p[i+1]];
+      if (cyc && n > 1) {
+        if (d[p[n-1]][p[0]] >= INF) ok = false;
+        else s += d[p[n-1]][p[0]];
+      }
+      if (ok) best = min(best, s);
     } while (next_permutation(ALL(p)));
     CHECK(c == best);
     if (c < INF) {

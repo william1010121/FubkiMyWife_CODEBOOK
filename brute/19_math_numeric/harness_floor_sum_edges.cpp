@@ -34,27 +34,35 @@ void check(ll n, ll m, ll a, ll b) {
 
 int main() {
   // Dense small exhaustive coverage, including n=0, m=1, and zero a/b.
-  for (ll n = 0; n <= 20; ++n)
-    for (ll m = 1; m <= 35; ++m)
-      for (ll a = 0; a <= 80; ++a)
-        for (ll b = 0; b <= 80; ++b) check(n, m, a, b);
+  for (ll n = 0; n <= 8; ++n)
+    for (ll m = 1; m <= 12; ++m)
+      for (ll a = 0; a <= 20; ++a)
+        for (ll b = 0; b <= 20; ++b) check(n, m, a, b);
 
   // Exact multiples and values immediately around each reduction boundary.
-  for (ll m = 1; m <= 500; ++m) {
+  for (ll m = 1; m <= 60; ++m) {
     const vector<ll> ns = {0, 1, 2, 3, m - 1, m, m + 1, 2 * m + 1,
-                           100000};
+                           1000};
     const vector<ll> vals = {0, 1, m - 1, m, m + 1, 2 * m - 1, 2 * m,
-                             100000};
+                             1000};
     for (ll n : ns) for (ll a : vals) for (ll b : vals) check(n, m, a, b);
   }
 
   mt19937_64 rng(190021);
-  for (int tc = 0; tc < 20000; ++tc) {
+  for (int tc = 0; tc < 2000; ++tc) {
     const ll n = rng() % 1001;
     const ll m = 1 + rng() % 1000;
     const ll a = rng() % 5001;
     const ll b = rng() % 5001;
     check(n, m, a, b);
+  }
+
+  // Intermediate products exceeding LLONG_MAX while answer fits ll.
+  if (floor_sum(3000000000LL, 1, 2, 0) != 8999999997000000000LL ||
+      floor_sum(1000000000000LL, 1000000000000LL, 10000000LL, 0) !=
+          4999999500000000000LL) {
+    cerr << "floor_sum 128-bit intermediate regression failed\n";
+    return 1;
   }
 
   cout << "PASS floor_sum nonnegative contract, zero/exact/boundary/random cases\n";

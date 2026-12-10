@@ -1,10 +1,6 @@
 struct Q { ll p, q;
-  Q go(Q b, ll d) { return {p + b.p*d, q + b.q*d}; }
-};
-// Increasing bool pred; true at 1/0; search fits ll.
-// Min feasible p/q, 0<=p,q<=N, N>=1; q=0 is infinity.
-template<class Pred>
-Q frac_bs(ll N, Pred pred) {
+  Q go(Q b, ll d) { return {p + b.p*d, q + b.q*d}; } };
+Q frac_bs(ll N, auto pred) {
   Q lo{0, 1}, hi{1, 0};
   if (pred(lo)) return lo; assert(pred(hi));
   bool dir = 1, L = 1, H = 1;
@@ -16,5 +12,4 @@ Q frac_bs(ll N, Pred pred) {
       else len += step;
     swap(lo, hi = hi.go(lo, len));
     (dir ? L : H) = !!len;
-  } return dir ? hi : lo;
-}
+  } return dir ? hi : lo; }

@@ -1,23 +1,18 @@
-// Nonempty disjoint, nonadjacent [L,R); require L<=R.
-// Update O(log s + erasures), amortized O(log s).
-set<pii>::iterator addInterval(
-    set<pii>& is, int L, int R) {
+auto addInterval(set<pii> &is, int L, int R) { // [L,R)
   if (L == R) return is.end();
-  auto it = is.upper_bound({L, INT_MAX}), before = it;
+  auto it = is.upper_bound({L, INT_MAX});
   if (it != is.begin() && prev(it)->Y >= R)
     return prev(it);
   while (it != is.end() && it->X <= R)
-    R = max(R, it->Y), before = it = is.erase(it);
+    R = max(R, it->Y), it = is.erase(it);
   if (it != is.begin() && (--it)->Y >= L)
-    L = min(L, it->X), R = max(R, it->Y), is.erase(it);
-  return is.insert(before, {L, R}); }
-void removeInterval(set<pii>& is, int L, int R) {
+    L = it->X, it = is.erase(it);
+  return is.insert(it, {L, R}); }
+void removeInterval(set<pii> &is, int L, int R) {
   if (L == R) return;
   auto it = is.lower_bound({L, INT_MIN});
   if (it != is.begin() && prev(it)->Y > L) --it;
   while (it != is.end() && it->X < R) {
     auto [l, r] = *it; it = is.erase(it);
     if (l < L) is.emplace_hint(it, l, L);
-    if (r > R) { is.emplace_hint(it, R, r); break; }
-  }
-}
+    if (r > R) { is.emplace_hint(it, R, r); break; } } }
