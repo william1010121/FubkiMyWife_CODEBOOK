@@ -1,4 +1,3 @@
-// GCC, CPU supports targets; Ofast relaxes FP rules.
 #pragma GCC optimize("Ofast,no-stack-protector")
 #pragma GCC optimize("no-math-errno,unroll-loops")
 #if defined(__x86_64__) || defined(__i386__)
