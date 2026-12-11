@@ -1,4 +1,3 @@
-#ifndef BIT_BUILTINS_NO_MAIN
 int main() {
   unsigned x = 0b00101100u; // 44 (bits 2,3,5)
   assert(__builtin_popcount(x) == 3 && popcount(x) == 3);
@@ -21,4 +20,3 @@ int main() {
   assert(((((r ^ s) >> 2) / t) | r) == 0b1011u);
   // Submasks: for (int s = m; s; s = (s - 1) & m) {}
 }
-#endif

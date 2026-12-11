@@ -16,10 +16,8 @@
 {GNU extensions: \texttt{mt19937}; pb\_ds red-black tree with \texttt{find\_by\_order}/\texttt{order\_of\_key} $O(\log n)$; mergeable heap \texttt{join}; persistent \texttt{rope}. Uses the default preamble; \texttt{join} empties its distinct source heap.}
 \inputcodedesc{Pragma Optimization}{1_Basic/Pragma.cpp}%
 {Aggressive GCC optimisation and SIMD targets; \texttt{Ofast} relaxes FP semantics. Call \texttt{apply\_pragmas()} for x86 DAZ/FTZ. SIGILL on unsupported CPUs.}
-\inputcodedesc{Bitset}{1_Basic/bitset.cpp}%
-{\texttt{std::bitset} API reference. \texttt{reset()} clears to 0 and \texttt{set()} fills with 1.}
-\inputcodedesc{Bit Builtins}{1_Basic/Bit_Builtins.cpp}%
-{Binary \texttt{0b} literals, GCC \texttt{\_\_builtin\_*} and C++20 \texttt{<bit>} (\texttt{popcount}, \texttt{countr\_zero}, \texttt{countl\_zero}, \texttt{bit\_width}, \texttt{bit\_floor/ceil}, \texttt{rotl}, Gosper/submask) verified by \texttt{assert}. Note \texttt{\_\_builtin\_ctz/clz(0)} is UB.}
+\inputcodedesc{Bitset}{1_Basic/bitset.cpp}{}
+\inputcodedesc{Bit Builtins}{1_Basic/Bit_Builtins.cpp}{}
 % \subsection{Texas hold'em}
 % \lstinputlisting{1_Basic/Texas_holdem.cpp}
 
@@ -91,8 +89,8 @@
 {Line container for integer $x\in[0,n)$, $O(\log n)$. Keeps the \textbf{maximum}; negate for minimum. IDs $\ne-1$; line values within $\pm\texttt{INF}$, arithmetic fits \texttt{ll}. For $n\le0$, insert is ignored, query returns \texttt{-INF}.}{examples/LiChaoST.cpp}[{插入整數斜截線求 $[0,n)$ 最大值（取負可求最小）}]
 \inputcodeex{XOR Basis (Prefix)}{3_Data_Structure/XOR_Basis.cpp}%
 {64-bit linear basis with greedy max-index timestamps in $O(64)$: supports ordinary \texttt{ins(x)} and online range $[l,r]$ \texttt{max\_xor(l)} / \texttt{can(x,l)} via prefix copies (or offline sorted by $r$ in $O(1)$ space). 0-base \texttt{pos}.}{examples/XOR_Basis.cpp}[{建立前綴線性基，在 $O(64)$ 查詢區間 $[l,r]$ 最大 XOR 與可否湊出 $x$}]
-\inputcodeex{SWAG (Two-Stack Queue)}{3_Data_Structure/SWAG.cpp}%
-{Sliding-window aggregation for any associative (even non-commutative, non-invertible) monoid in amortised $O(1)$ \texttt{push}/\texttt{pop}/\texttt{query}. Ideal for two-pointer GCD, matrix product, or knapsack DP.}{examples/SWAG.cpp}[{以對頂棧均攤 $O(1)$ 雙指針維護區間 GCD $=1$ 最短子陣列}]
+\inputcodeex{Persistent Segment Tree}{3_Data_Structure/Persistent_SegTree.cpp}%
+{Array-pool persistent segment tree (主席樹) over $[0,m)$, $O(\log m)$ per \texttt{upd}/\texttt{kth}/\texttt{qry}; $m\ge 1$. 支援在線區間第 $k$ 小、值域 $<x$ 計數、區間相異數個數（存 \texttt{last[i]}）；樹上路徑第 $k$ 小把 \texttt{c} 改為 $u+v-\mathrm{lca}-fa[\mathrm{lca}]$ 四版本相減。}{examples/Persistent_SegTree.cpp}[{建主席樹於在線 $O(\log m)$ 查區間第 $k$ 小、值域計數與相異元素數}]
 \inputcodeex{0-1 Trie}{3_Data_Structure/Trie01.cpp}%
 {Bitwise trie supporting insert/delete (\texttt{add(x,+1/-1)}) and \texttt{max\_xor(x)} in $O(B)$ ($B=30..64$). Use \texttt{clear()} to reuse reserved pool; never hold a node reference across \texttt{pb}.}{examples/Trie01.cpp}[{插入刪除數值、查詢最大 XOR 配對及 \texttt{clear} 清空}]
 \inputcodeex{Treap}{3_Data_Structure/Treap.cpp}%
@@ -303,7 +301,7 @@
 \inputcodeex{AdaptiveSimpson*}{9_Else/AdaptiveSimpson.cpp}%
 {Adaptive Simpson integration with Richardson extrapolation. Use \texttt{eval2} to pre-split multi-peak integrands. Needs smooth deterministic $f$, attainable $\varepsilon>0$, and $k>0$.}{examples/AdaptiveSimpson.cpp}[{建立積分器求 $\sin x$ 於 $[0,\pi]$ 定積分（精度 $10^{-10}$）}]
 \inputcodeex{Simulated Annealing}{9_Else/simulated_annealing.cpp}%
-{Generic minimising annealing routine: caller supplies a score and neighbour proposal, and receives the best state found. Score must be pure; proposal preserves its input; state supports copying.}{examples/simulated_annealing.cpp}[{傳入初始狀態、評分與鄰域轉移函式執行模擬退火極小化}]
+{}{examples/simulated_annealing.cpp}[{傳入初始狀態、評分與鄰域轉移函式執行模擬退火極小化}]
 \inputcodedesc{Tree Hash*}{9_Else/tree_hash.cpp}%
 {Order-independent rooted tree hash in $O(n)$ through \texttt{rooted\_tree\_hash}; for unrooted trees hash at each centroid and take the minimum.}
 \inputcodeex{Binary Search On Fraction}{9_Else/BinarySearchOnFraction.cpp}%
@@ -319,7 +317,6 @@
 \inputcode{String Hashing}{5_String/Hashing.cpp}
 \section{Python}
 \subsection{Misc}
-{\footnotesize Importable Python fallbacks for exact decimals/fractions, matrix and fast-array parsing, modular powers, seeded random helpers, and formatting. Huge integer input raises Python 3.11+'s digit limit.\par}\vspace{-0.6em}%
 \lstinputlisting[language=Python,emptylines=0]{11_Python/misc.py}
 % \subsection{Stress testing}
 % \lstinputlisting[language=bash]{9_Else/Stress_Test.sh}
