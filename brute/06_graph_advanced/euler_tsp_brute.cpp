@@ -47,6 +47,15 @@ int main() {
     bool ex = exists(n, dir, es, s);
     CHECK(ex == !p.empty());
     if (ex) CHECK(valid(n, dir, es, s, p));
+    auto c = e.circuit();
+    bool has_cyc = false;
+    for (int st = 0; st < n && !has_cyc; ++st)
+      if (m == 0 ? st == 0 : exists(n, dir, es, st)) {
+        auto cand = e.solve(st);
+        if (!cand.empty() && cand[0] == cand.back()) has_cyc = true;
+      }
+    CHECK(has_cyc == !c.empty());
+    if (has_cyc) CHECK(c[0] == c.back() && valid(n, dir, es, c[0], c));
   }
   for (int tc = 0; tc < 3000; ++tc) {
     int n = rng() % 7 + 1; bool cyc = rng() % 2;

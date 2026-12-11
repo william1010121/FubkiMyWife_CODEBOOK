@@ -169,6 +169,34 @@ int main() {
     if (!general) { --tc; continue; }
     req(rotatingSweepLineOrder(q)==expected_sweep_order(q),
         "rotating sweep general-position reverse order");
+    if (n >= 3) {
+      long long mn = 4e18, mx = 0;
+      rotatingSweepLine(q, [&](int a, int b, int p, const vector<int> &id) {
+        req((id[p] == a && id[p + 1] == b) ||
+            (id[p] == b && id[p + 1] == a), "sweep adjacent pair");
+        long long dx = (long long)q[b].first - q[a].first;
+        long long dy = (long long)q[b].second - q[a].second;
+        for (int k : {p - 1, p + 2, 0, n - 1}) {
+          if (0 <= k && k < n && k != p && k != p + 1) {
+            int c = id[k];
+            long long s = llabs(dx * (q[c].second - q[a].second) -
+                                dy * (q[c].first - q[a].first));
+            mn = min(mn, s), mx = max(mx, s);
+          }
+        }
+      });
+      long long bmn = 4e18, bmx = 0;
+      for (int i = 0; i < n; ++i)
+        for (int j = i + 1; j < n; ++j)
+          for (int k = j + 1; k < n; ++k) {
+            long long s = llabs((long long)(q[j].first - q[i].first) *
+                                    (q[k].second - q[i].second) -
+                                (long long)(q[j].second - q[i].second) *
+                                    (q[k].first - q[i].first));
+            bmn = min(bmn, s), bmx = max(bmx, s);
+          }
+      req(mn == bmn && mx == bmx, "rotating sweep min/max triangle area");
+    }
   }
   rotatingSweepLine(ps);
 

@@ -82,5 +82,41 @@ int main() {
   run_case(2);
   run_case(99991);
   run_case(500000);
-  cout << "PASS getMu extra: exact factor oracle and divisor identity through 500000\n";
+  // Test euler_phi(x) against exact gcd oracle for 1..3000 + large cases.
+  for (int x = 1; x <= 3000; ++x) {
+    int want = 0;
+    for (int d = 1; d <= x; ++d) want += (__gcd(d, x) == 1);
+    assert(euler_phi(x) == want);
+  }
+  assert(euler_phi(1) == 1 && euler_phi(2) == 1);
+  assert(euler_phi(998244353LL) == 998244352LL);
+  assert(euler_phi(1000000007LL) == 1000000006LL);
+  assert(euler_phi(1000000000000LL) == 400000000000LL);
+  // Verify the commented linear-sieve formulas (phi, d, sigma) up to 1000.
+  int N = 1000;
+  vector<int> pr, vis(N + 1), phi(N + 1), d(N + 1), e(N + 1);
+  vector<long long> sig(N + 1), pw(N + 1);
+  phi[1] = d[1] = sig[1] = 1;
+  for (int i = 2; i <= N; ++i) {
+    if (!vis[i]) pr.push_back(i), phi[i] = i - 1, d[i] = 2, e[i] = 1, sig[i] = pw[i] = i + 1;
+    for (int pj : pr) {
+      if (1LL * i * pj > N) break;
+      int x = i * pj; vis[x] = 1;
+      if (i % pj == 0) {
+        phi[x] = phi[i] * pj; e[x] = e[i] + 1;
+        d[x] = d[i] / (e[i] + 1) * (e[x] + 1);
+        pw[x] = pw[i] * pj + 1; sig[x] = sig[i] / pw[i] * pw[x];
+        break;
+      }
+      phi[x] = phi[i] * (pj - 1); e[x] = 1; d[x] = d[i] * 2;
+      pw[x] = pj + 1; sig[x] = sig[i] * (pj + 1);
+    }
+  }
+  for (int x = 1; x <= N; ++x) {
+    assert(phi[x] == euler_phi(x));
+    int wd = 0; long long ws = 0;
+    for (int k = 1; k <= x; ++k) if (x % k == 0) ++wd, ws += k;
+    assert(d[x] == wd && sig[x] == ws);
+  }
+  cout << "PASS getMu extra + euler_phi + sieve phi/d/sigma notes\n";
 }

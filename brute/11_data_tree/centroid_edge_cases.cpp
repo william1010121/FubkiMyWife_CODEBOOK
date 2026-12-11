@@ -8,6 +8,7 @@ using pii = pair<int, int>;
 #define pb push_back
 #define N 128
 #include "../../codebook/3_Data_Structure/Centroid_Decomposition.cpp"
+#include "../../codebook/3_Data_Structure/Centroid_Decomp_Static.cpp"
 
 namespace {
 
@@ -212,6 +213,153 @@ int main() {
       e.push_back({p, v, w});
     }
     run_case("random-" + to_string(tc), n, e);
+  }
+
+  // Test static 0-base centroid_decomp: exact distance-K pair counting
+  auto check_static = [&](int n, const vector<vector<int>> &g) {
+    vector<ll> naive(n + 1, 0);
+    for (int s = 0; s < n; ++s) {
+      vector<int> dist(n, -1), q = {s};
+      dist[s] = 0;
+      for (int i = 0; i < (int)q.size(); ++i) {
+        int u = q[i];
+        if (u > s) ++naive[dist[u]];
+        for (int v : g[u])
+          if (dist[v] == -1) dist[v] = dist[u] + 1, q.push_back(v);
+      }
+    }
+    vector<ll> got(n + 1, 0), got_prune(n + 1, 0);
+    vector<int> cnt(n + 1, 0), dep(n, 0), sub, all_d;
+    cnt[0] = 1;
+    // Void visitor test (visits full subtree)
+    centroid_decomp(g, [&](int cen, auto dfs) {
+      all_d.clear();
+      dep[cen] = 0;
+      for (int v : g[cen]) {
+        sub.clear();
+        dfs(v, [&](int u, int p, int) {
+          dep[u] = dep[p] + 1;
+          sub.push_back(dep[u]);
+        });
+        for (int d : sub) {
+          for (int K = d; K <= n; ++K) got[K] += cnt[K - d];
+        }
+        for (int d : sub) ++cnt[d], all_d.push_back(d);
+      }
+      for (int d : all_d) cnt[d] = 0;
+    });
+    for (int K = 1; K <= n; ++K) assert(got[K] == naive[K]);
+
+    // Bool-pruning visitor test (prunes when dep > lim)
+    for (int lim : {1, 2, max(1, n / 2)}) {
+      fill(got_prune.begin(), got_prune.end(), 0);
+      centroid_decomp(g, [&](int cen, auto dfs) {
+        all_d.clear();
+        dep[cen] = 0;
+        for (int v : g[cen]) {
+          sub.clear();
+          dfs(v, [&](int u, int p, int) {
+            if ((dep[u] = dep[p] + 1) > lim) return false;
+            sub.push_back(dep[u]);
+            return true;
+          });
+          for (int d : sub) {
+            for (int K = d; K <= n; ++K) got_prune[K] += cnt[K - d];
+          }
+          for (int d : sub) ++cnt[d], all_d.push_back(d);
+        }
+        for (int d : all_d) cnt[d] = 0;
+      });
+      for (int K = 1; K <= min(n, lim); ++K) assert(got_prune[K] == naive[K]);
+    }
+  };
+  auto check_static_weighted = [&](int n,
+                                   const vector<vector<pair<int, ll>>> &wg,
+                                   ll K) {
+    ll naive = 0;
+    for (int s = 0; s < n; ++s) {
+      vector<ll> dist(n, 0);
+      vector<int> vis(n, 0), q = {s};
+      vis[s] = 1;
+      for (int i = 0; i < (int)q.size(); ++i) {
+        int u = q[i];
+        if (u > s && dist[u] <= K) ++naive;
+        for (auto [v, w] : wg[u])
+          if (!vis[v]) vis[v] = 1, dist[v] = dist[u] + w, q.push_back(v);
+      }
+    }
+    auto count_le = [&](vector<ll> &a) -> ll {
+      sort(a.begin(), a.end());
+      ll res = 0;
+      for (int l = 0, r = (int)a.size() - 1; l < r; ++l) {
+        while (l < r && a[l] + a[r] > K) --r;
+        res += r - l;
+      }
+      return res;
+    };
+    ll got = 0;
+    vector<ll> dist(n);
+    centroid_decomp(wg, [&](int cen, auto dfs) {
+      vector<ll> all = {0};
+      dist[cen] = 0;
+      for (auto e : wg[cen]) {
+        vector<ll> sub;
+        dfs(e, [&](int u, int p, auto ed) {
+          dist[u] = dist[p] + ed.second;
+          sub.push_back(dist[u]);
+        });
+        got -= count_le(sub);
+        all.insert(all.end(), sub.begin(), sub.end());
+      }
+      got += count_le(all);
+    });
+    assert(got == naive);
+  };
+  check_static(0, {});
+  check_static(1, {{}});
+  check_static(2, {{1}, {0}});
+  for (int n = 2; n <= 6; ++n) {
+    int count = 1;
+    for (int i = 0; i < n - 2; ++i) count *= n;
+    for (int code = 0; code < count; ++code) {
+      int digits = code;
+      vector<int> seq(n - 2), deg(n, 1);
+      for (int &u : seq) u = digits % n, digits /= n, ++deg[u];
+      vector<vector<int>> g(n);
+      for (int u : seq) {
+        int leaf = 0;
+        while (deg[leaf] != 1) ++leaf;
+        g[leaf].push_back(u); g[u].push_back(leaf);
+        --deg[leaf], --deg[u];
+      }
+      vector<int> ends;
+      for (int u = 0; u < n; ++u) if (deg[u] == 1) ends.push_back(u);
+      g[ends[0]].push_back(ends[1]); g[ends[1]].push_back(ends[0]);
+      check_static(n, g);
+    }
+  }
+  for (int tc = 0; tc < 60; ++tc) {
+    int n = 5 + rng() % 45;
+    vector<vector<int>> g(n);
+    for (int v = 1; v < n; ++v) {
+      int p = (tc % 3 == 0) ? v - 1 : (tc % 3 == 1 ? 0 : rng() % v);
+      g[p].push_back(v); g[v].push_back(p);
+    }
+    check_static(n, g);
+  }
+  check_static_weighted(0, {}, 5);
+  check_static_weighted(1, {{}}, 0);
+  check_static_weighted(2, {{{1, 3}}, {{0, 3}}}, 3);
+  check_static_weighted(2, {{{1, 4}}, {{0, 4}}}, 3);
+  for (int tc = 0; tc < 80; ++tc) {
+    int n = 3 + rng() % 45;
+    vector<vector<pair<int, ll>>> wg(n);
+    for (int v = 1; v < n; ++v) {
+      int p = (tc % 4 == 0) ? v - 1 : (tc % 4 == 1 ? 0 : rng() % v);
+      ll w = (tc % 5 == 0) ? (ll)(rng() % 21) - 10 : (ll)(rng() % 10);
+      wg[p].push_back({v, w}); wg[v].push_back({p, w});
+    }
+    check_static_weighted(n, wg, (ll)(rng() % 25) - 5);
   }
   cout << "centroid edge cases: PASS\n";
 }

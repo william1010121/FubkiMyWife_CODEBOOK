@@ -4,128 +4,146 @@
 %\subsection{Default code}
 %\lstinputlisting{1_Basic/Default_code.cpp}
 \inputcodeex{Dinic}{4_Flow_Matching/Dinic.cpp}%
-{Max flow. $O(V^2E)$; unit caps $O(E\sqrt{E})$; bipartite $O(E\sqrt{V})$. \texttt{cap} is \texttt{int}. 0-base.}{examples/Dinic.cpp}
+{Max flow. $O(V^2E)$; unit caps $O(E\sqrt{E})$; bipartite $O(E\sqrt{V})$. \texttt{cap} is \texttt{int}. 0-base.}{examples/Dinic.cpp}[{建圖求 $s\to t$ 最大流，並由 \texttt{dis} 判最小割 $S$ 側}]
 \subsection{vimrc}
 {\footnotesize Editor config. The \texttt{:Hash} commands md5 a visual selection so you can check a typed template against the printed hash.\par}\vspace{-0.6em}%
 \lstinputlisting{1_Basic/vimrc.cpp}
 \inputcodeex{readchar}{1_Basic/readchar.cpp}%
-{Buffered getchar via \texttt{fread\_unlocked}, amortised $O(1)$. Returns a byte or \texttt{EOF}; store in \texttt{int}. Do not mix input readers.}{examples/readchar.cpp}
+{Buffered getchar via \texttt{fread\_unlocked}, amortised $O(1)$. Returns a byte or \texttt{EOF}; store in \texttt{int}. Do not mix input readers.}{examples/readchar.cpp}[{以 \texttt{readchar} 保留 \texttt{EOF} 逐字元快讀正整數}]
 \inputcodeex{BigIntIO}{1_Basic/bigIntIO.cpp}%
-{Read/print signed \texttt{\_\_int128}. \texttt{read(x)} fails on EOF/overflow, leaving $x$ unchanged; \texttt{read()} returns 0 on failure. Handles sign.}{examples/BigIntIO.cpp}
+{Read/print signed \texttt{\_\_int128}. \texttt{read(x)} fails on EOF/overflow, leaving $x$ unchanged; \texttt{read()} returns 0 on failure. Handles sign.}{examples/BigIntIO.cpp}[{讀入兩個 \texttt{\_\_int128} 並輸出乘積}]
 \inputcodedesc{Black Magic}{1_Basic/black_magic.cpp}%
 {GNU extensions: \texttt{mt19937}; pb\_ds red-black tree with \texttt{find\_by\_order}/\texttt{order\_of\_key} $O(\log n)$; mergeable heap \texttt{join}; persistent \texttt{rope}. Uses the default preamble; \texttt{join} empties its distinct source heap.}
 \inputcodedesc{Pragma Optimization}{1_Basic/Pragma.cpp}%
 {Aggressive GCC optimisation and SIMD targets; \texttt{Ofast} relaxes FP semantics. Call \texttt{apply\_pragmas()} for x86 DAZ/FTZ. SIGILL on unsupported CPUs.}
-\inputcodedesc{Bitset}{1_Basic/bitset.cpp}%
-{\texttt{std::bitset} API reference. \texttt{reset()} clears to 0 and \texttt{set()} fills with 1.}
+\inputcodedesc{Bitset}{1_Basic/bitset.cpp}%
+{\texttt{std::bitset} API reference. \texttt{reset()} clears to 0 and \texttt{set()} fills with 1.}
+\inputcodedesc{Bit Builtins}{1_Basic/Bit_Builtins.cpp}%
+{Binary \texttt{0b} literals, GCC \texttt{\_\_builtin\_*} and C++20 \texttt{<bit>} (\texttt{popcount}, \texttt{countr\_zero}, \texttt{countl\_zero}, \texttt{bit\_width}, \texttt{bit\_floor/ceil}, \texttt{rotl}, Gosper/submask) verified by \texttt{assert}. Note \texttt{\_\_builtin\_ctz/clz(0)} is UB.}
 % \subsection{Texas hold'em}
 % \lstinputlisting{1_Basic/Texas_holdem.cpp}
 
 
 \section{Graph}
 \inputcodeex{BCC Vertex*}{2_Graph/BCC_Vertex.cpp}%
-{Vertex biconnected components and articulation points, $O(V+E)$. Block-cut forest has \textbf{up to $\max(n,2n-2)$ nodes}. Call \texttt{block\_cut\_tree()} once after \texttt{solve()}. 0-base.}{examples/BCC_Vertex.cpp}
+{Vertex biconnected components and articulation points, $O(V+E)$. Block-cut forest has \textbf{up to $\max(n,2n-2)$ nodes}. Call \texttt{block\_cut\_tree()} once after \texttt{solve()}. 0-base.}{examples/BCC_Vertex.cpp}[{求點雙連通分量、割點並建圓方樹（block-cut tree）}]
 \inputcodeex{Bridge*}{2_Graph/Bridge.cpp}%
-{Bridges and 2-edge-connected components, $O(V+E)$. Uses edge ids rather than the parent vertex, so \textbf{multi-edges are handled correctly}. 0-base.}{examples/Bridge.cpp}
+{Bridges and 2-edge-connected components, $O(V+E)$. Uses edge ids rather than the parent vertex, so \textbf{multi-edges are handled correctly}. 0-base.}{examples/Bridge.cpp}[{建邊後求橋（支援重邊）與邊雙連通分量編號}]
 \inputcodeex{SCC*}{2_Graph/SCC.cpp}%
-{Tarjan SCC, $O(V+E)$. \texttt{bln} ids come out in \textbf{reverse topological order} --- 2SAT relies on this. 0-base.}{examples/SCC.cpp}
+{Tarjan SCC, $O(V+E)$. \texttt{bln} ids come out in \textbf{reverse topological order} --- 2SAT relies on this. 0-base.}{examples/SCC.cpp}[{建圖求強連通分量並取反拓撲序編號 \texttt{bln}}]
 \inputcodeex{2SAT*}{2_Graph/2SAT.cpp}%
-{$O(V+E)$ via implication graph + SCC. Variable $i$ is node $i$ (true) / $i+n$ (false). Requires SCC.cpp. Use \texttt{istrue} only if \texttt{solve()} succeeds; add all clauses first. 0-base.}{examples/2SAT.cpp}
+{$O(V+E)$ via implication graph + SCC. Variable $i$ is node $i$ (true) / $i+n$ (false). Requires SCC.cpp. Use \texttt{istrue} only if \texttt{solve()} succeeds; add all clauses first. 0-base.}{examples/2SAT.cpp}[{加布林子句求解並讀取各變數真假指派 \texttt{istrue}}]
 \inputcodeex{MinimumMeanCycle*}{2_Graph/MinimumMeanCycle.cpp}%
-{Karp, $O(VE+V^2)$: extracts finite matrix edges once. Absent entries: \texttt{INF}; absolute walk sums ($\le n$ edges) $<\texttt{INF}$, DP differences fit \texttt{ll}. Returns a reduced mean fraction, $(-1,-1)$ if acyclic.}{examples/MinimumMeanCycle.cpp}
+{Karp, $O(VE+V^2)$: extracts finite matrix edges once. Absent entries: \texttt{INF}; absolute walk sums ($\le n$ edges) $<\texttt{INF}$, DP differences fit \texttt{ll}. Returns a reduced mean fraction, $(-1,-1)$ if acyclic.}{examples/MinimumMeanCycle.cpp}[{填鄰接矩陣 \texttt{road} 後求最小平均權重環最簡分數}]
 \inputcodeex{Virtual Tree*}{2_Graph/Virtual_Tree.cpp}%
-{Compresses $k$ keys into an $O(k)$ tree in $O(k\log k+kT_{\rm LCA})$. Needs \texttt{LCA()}, preorder \texttt{dfn}, \texttt{dep}. Reset before rebuilding; \texttt{build} sorts keys and returns $-1$ if empty.}{examples/Virtual_Tree.cpp}
+{Compresses $k$ keys into an $O(k)$ tree in $O(k\log k+kT_{\rm LCA})$. Needs \texttt{LCA()}, preorder \texttt{dfn}, \texttt{dep}. Reset before rebuilding; \texttt{build} sorts keys and returns $-1$ if empty.}{examples/Virtual_Tree.cpp}[{備妥 \texttt{LCA/dfn/dep} 後依關鍵點建虛樹 \texttt{vG} 並做 DP}]
 \inputcodeex{Maximum Clique Dyn*}{2_Graph/Maximum_Clique_Dyn.cpp}%
-{Max clique by branch and bound with dynamic colouring. Exponential, but fast for $n\le100$. Simple undirected graph, $0\le n\le N$; GCC/libstdc++. 0-base.}{examples/Maximum_Clique_Dyn.cpp}
+{Max clique by branch and bound with dynamic colouring. Exponential, but fast for $n\le100$. Simple undirected graph, $0\le n\le N$; GCC/libstdc++. 0-base.}{examples/Maximum_Clique_Dyn.cpp}[{建無向圖求最大團大小 \texttt{k} 與頂點陣列 \texttt{sol}}]
 \inputcodeex{Minimum Steiner Tree*}{2_Graph/MinimumSteinerTree.cpp}%
-{$O(V^3+V3^T+V^22^T)$, $T$ distinct terminals. Nonnegative costs, \texttt{vcst} for vertices; directed common sink. Cost capped at \texttt{INF}. Solve once/init; no pre-call \texttt{shortest\_path}. 0-base.}{examples/MinimumSteinerTree.cpp}
+{$O(V^3+V3^T+V^22^T)$, $T$ distinct terminals. Nonnegative costs, \texttt{vcst} for vertices; directed common sink. Cost capped at \texttt{INF}. Solve once/init; no pre-call \texttt{shortest\_path}. 0-base.}{examples/MinimumSteinerTree.cpp}[{設點邊權後求有向最小斯坦納樹（不可達回 \texttt{INF}）}]
 \inputcodeex{Dominator Tree*}{2_Graph/Dominator_Tree.cpp}%
-{Lengauer-Tarjan, $O((V+E)\log V)$. Only vertices reachable from \texttt{root} matter. \texttt{tree}: vertex ids; \texttt{idom}: DFS ids. \texttt{init} before edges. \textbf{1-base.}}{examples/Dominator_Tree.cpp}
+{Lengauer-Tarjan, $O((V+E)\log V)$. Only vertices reachable from \texttt{root} matter. \texttt{tree}: vertex ids; \texttt{idom}: DFS ids. \texttt{init} before edges. \textbf{1-base.}}{examples/Dominator_Tree.cpp}[{1-base 建有向圖並以 \texttt{tarjan(root)} 建支配樹}]
 %\inputcode{Minimum Arborescence*}{2_Graph/Minimum_Arborescence_fast.cpp} % test by luogu P4716 
 %\inputcode{Vizing's theorem*}{2_Graph/Vizing.cpp} % test by CF 101933 G
 \inputcodeex{Minimum Clique Cover*}{2_Graph/Minimum_Clique_Cover.cpp}%
-{$O(n2^n)$ cover count modulo $2^{32}$; cancellation may overestimate. Needs OR-zeta \texttt{fwt()} and 32-bit \texttt{unsigned}; simple undirected graph, $0\le n\le N<31$, with feasible $2^N$ arrays.}{examples/Minimum_Clique_Cover.cpp}
+{$O(n2^n)$ cover count modulo $2^{32}$; cancellation may overestimate. Needs OR-zeta \texttt{fwt()} and 32-bit \texttt{unsigned}; simple undirected graph, $0\le n\le N<31$, with feasible $2^N$ arrays. 把補圖丟進去回傳的就是最小著色數。}{examples/Minimum_Clique_Cover.cpp}[{建圖後以 \texttt{solve} 算最小團覆蓋數（補圖即著色數）}]
 \inputcodeex{NumberofMaximalClique*}{2_Graph/NumberofMaximalClique.cpp}%
-{Bron-Kerbosch with pivot, $O(n\lceil N/w\rceil3^{n/3})$ ($w$: word bits). Count fits \texttt{int}. Simple undirected; GCC/libstdc++, $n<N$. 1-base.}{examples/NumberofMaximalClique.cpp}
+{Bron-Kerbosch with pivot, $O(n\lceil N/w\rceil3^{n/3})$ ($w$: word bits). Count fits \texttt{int}. Simple undirected; GCC/libstdc++, $n<N$. 1-base. 建補圖丟進去＝數有幾個極大獨立集（不能再多選一點的無衝突集合）。}{examples/NumberofMaximalClique.cpp}[{1-base 建無向圖計算極大團總數}]
 \inputcodeex{Euler Path/Circuit}{2_Graph/Euler_Path.cpp}%
-{Hierholzer, $O(V+E)$, iterative; directed or undirected, self-loops and multi-edges OK. \texttt{solve(s)} returns the vertex sequence ($m+1$ long) of a walk from \texttt{s} using every edge once, or empty if none exists. 0-base.}{examples/Euler_Path.cpp}
+{Hierholzer, $O(V+E)$, iterative; directed/undirected, self-loops and multi-edges OK. \texttt{solve(s)} returns a walk ($m+1$ vertices) from \texttt{s}, or empty; \texttt{circuit()} auto-picks start for a closed tour. 0-base.}{examples/Euler_Path.cpp}[{指定起點求歐拉路徑 \texttt{solve(s)} 或自動尋迴路 \texttt{circuit}}]
+\inputcodeex{3-Cycle \& 4-Cycle Count}{2_Graph/Three_Circle_Count.cpp}%
+{Counts simple 3-cycles and 4-cycles in a simple undirected graph in $O(m\sqrt m)$ by orienting edges high-to-low degree into \texttt{D}. 0-base.}{examples/Three_Circle_Count.cpp}[{傳入無向邊集同時回傳簡單三元環與四元環個數}]
 \inputcodeex{Travelling Salesman (Held-Karp)}{2_Graph/TSP.cpp}%
-{Bitmask DP over (visited set, last vertex), $O(2^nn^2)$ time, $8n2^n$ bytes ($n=20$: 160 MiB). Directed costs, \texttt{INF} = no edge. Returns min cost and the vertex order; cycle mode starts at 0. 0-base.}{examples/TSP.cpp}
+{Bitmask DP over (visited set, last vertex), $O(2^nn^2)$ time, $8n2^n$ bytes ($n=20$: 160 MiB). Directed costs, \texttt{INF} = no edge. Returns min cost and the vertex order; cycle mode starts at 0. 0-base.}{examples/TSP.cpp}[{依距離矩陣求最小權 TSP 封閉迴路或漢米爾頓路徑}]
 \inputcodeex{Manhattan MST}{9_Else/ManhattanMST.cpp}%
-{$O(n\log n)$; sort the returned \texttt{\{w,i,j\}} and run Kruskal. 0-base ids; differences fit \texttt{ll}.}{examples/ManhattanMST.cpp}
+{$O(n\log n)$; sort the returned \texttt{\{w,i,j\}} and run Kruskal. 0-base ids; differences fit \texttt{ll}.}{examples/ManhattanMST.cpp}[{產生 $O(n)$ 候選邊並排序供 Kruskal 求曼哈頓 MST}]
 
 
 \section{Data Structure}
 \inputcodedesc{Sparse Table}{3_Data_Structure/Sparse_table.cpp}%
 {Static range max (swap \texttt{max} for any idempotent op). Build $O(n\log n)$, query $O(1)$; $0\le l\le r<n$.}
+\inputcodeex{ZKW Segment Tree (Lazy)}{3_Data_Structure/ZKW_SegTree.cpp}%
+{Iterative bottom-up segment tree with lazy propagation (range add / range sum), $O(\log n)$. 0-base half-open $[l,r)$; requires C++20 \texttt{<bit>}.}{examples/ZKW_SegTree.cpp}[{由陣列建樹，支援 $[l,r)$ 區間加值與區間和查詢}]
+\inputcodeex{ZKW Segment Tree (Monoid)}{3_Data_Structure/ZKW_Monoid.cpp}%
+{Iterative bottom-up segment tree for non-commutative monoids (point set / $[l,r)$ query), $O(\log n)$. 0-base, C++20 \texttt{<bit>}. 給定節點型別 T、合併函式 op(L,R) 與單位元 id，支援單點修改與依序由左到右合併 [l,r) 的區間查詢。}{examples/ZKW_Monoid.cpp}[{線性函數複合 Monoid：單點改 $(c,d)$、查 $[l,r)$ 複合}]
+\inputcodeex{ZKW DP Block (Static to Dynamic)}{3_Data_Structure/ZKW_DP_Block.cpp}%
+{\texttt{bit\_ceil} tree shell for DP block queries (\texttt{each}) and suffix-complete block builds (\texttt{climb} + \texttt{span}), turning static DS dynamic. 0-base, C++20. 適用由左到右依賴前面區間 $[L_i,R_i)$（$R_i\le i$）且查詢可跨塊合併的 DP；\texttt{each} 對每整塊查資料，算完用 \texttt{climb} 合併建塊。}{examples/ZKW_DP_Block.cpp}[{以 \texttt{each} 查塊內 $\le x$ 個數並用 \texttt{climb} 動態建排序塊}]
+\inputcodeex{ZKW Range-Edge Graph}{3_Data_Structure/ZKW_Graph.cpp}%
+{Directed segment-tree graph optimisation ($2\cdot\mathrm{sz}$ nodes, leaf $i$ is $\mathrm{sz}+i$); \texttt{add\_range(u,l,r)} adds $O(\log n)$ edges $u\to[l,r)$. 0-base.}{examples/ZKW_Graph.cpp}[{對 $[L_i,R_i)$ 區間建有向邊後直接接 \texttt{SCC} 求解}]
 \inputcodeex{BIT kth*}{3_Data_Structure/BIT_kth.cpp}%
-{$k$-th smallest from a 1-based value-domain BIT in $O(\log N)$. Any $N>0$; frequencies nonnegative, $1\le k\le\mathrm{total}$; sums fit \texttt{int}.}{examples/BIT_kth.cpp}
+{$k$-th smallest from a 1-based value-domain BIT in $O(\log N)$. Any $N>0$; frequencies nonnegative, $1\le k\le\mathrm{total}$; sums fit \texttt{int}.}{examples/BIT_kth.cpp}[{於 1-base 值域樹狀陣列查詢第 $k$ 小元素值}]
 \inputcodeex{Interval Container*}{3_Data_Structure/IntervalContainer.cpp}%
-{Maintains nonempty disjoint, nonadjacent half-open $[L,R)$ intervals with auto-merge; amortised $O(\log n)$. Updates require $L\le R$.}{examples/IntervalContainer.cpp}
+{Maintains nonempty disjoint, nonadjacent half-open $[L,R)$ intervals with auto-merge; amortised $O(\log n)$. Updates require $L\le R$.}{examples/IntervalContainer.cpp}[{於不相交區間集合執行插入合併與挖空刪除}]
 \inputcodeex{Leftist Tree}{3_Data_Structure/Leftist_Tree.cpp}%
-{Mergeable \emph{max}-heap, \texttt{merge}/\texttt{pop} $O(\log n)$, keeps size/sum. Merge disjoint, uniquely owned \texttt{new} nodes; \texttt{pop} deletes the nonempty root. No lazy tags.}{examples/Leftist_Tree.cpp}
-\inputcodeex{Dynamic 2D Segment Tree}{3_Data_Structure/Dynamic_2D_Segment_Tree.cpp}%
-{Rectangle add / rectangle sum, initially zero. 0-base, half-open coordinates; $O(\log n\log m)$ per operation. Both dimensions allocate nodes dynamically. \texttt{sum} includes updates intersecting the node; \texttt{lazy} records updates covering its full $x$ interval. \textbf{Uses \texttt{int}; large sums may overflow.}}{examples/Dynamic_2D_Segment_Tree.cpp}
+{Mergeable \emph{max}-heap, \texttt{merge}/\texttt{pop} $O(\log n)$, keeps size/sum. Merge disjoint, uniquely owned \texttt{new} nodes; \texttt{pop} deletes the nonempty root. No lazy tags.}{examples/Leftist_Tree.cpp}[{合併兩最大左偏樹、讀取堆頂並 \texttt{pop}（含 \texttt{sz/sum}）}]
+%\inputcodeex{Dynamic 2D Segment Tree}{3_Data_Structure/Dynamic_2D_Segment_Tree.cpp}%
+%{Rectangle add / rectangle sum, initially zero. 0-base, half-open coordinates; $O(\log n\log m)$ per operation. Both dimensions allocate nodes dynamically. \texttt{sum} includes updates intersecting the node; \texttt{lazy} records updates covering its full $x$ interval. \textbf{Uses \texttt{int}; large sums may overflow.}}{examples/Dynamic_2D_Segment_Tree.cpp}
+\inputcodeex{2D BIT (Rect Add / Sum)}{3_Data_Structure/BIT2D.cpp}%
+{Online 2D Fenwick tree with 2D difference (rectangle add / rectangle sum in \texttt{ll}), $O(\log n\log m)$, 1-base inclusive $[x_1,x_2]\times[y_1,y_2]$. 適用座標較小（$\le 2500$）且強制在線的二維矩形加減與查詢。}{examples/BIT2D.cpp}[{在線二維矩形加值、單點修改與子矩形總和查詢}]
 \inputcodeex{Heavy light Decomposition*}{3_Data_Structure/Heavy_light_Decomposition.cpp}%
-{Vertex path sums in $O(\log^2 n)$ using \texttt{Seg} from the preceding template. Connected tree; set all \texttt{val[u]} before \texttt{build()}. Vertices 1-base, root 1; flattened positions half-open, 0-base.}{examples/Heavy_light_Decomposition.cpp}
-\inputcodeex{Centroid Decomposition*}{3_Data_Structure/Centroid_Decomposition.cpp}%
-{Builds a centroid tree in $O(n\log n)$; modify/query are $O(\log n)$. \texttt{upinfo} removes same-branch overcount. Connected tree; modify marks a copy, query sums path weights to marked copies. 1-base.}{examples/Centroid_Decomposition.cpp}
+{Decoupled 0-base HLD: \texttt{path} ($O(\log^2 n)$ half-open segments), \texttt{path\_dir} (ordered $u\to v$ with \texttt{up} flag), \texttt{subtree}, and \texttt{lca}. Set \texttt{edge=true} to skip LCA (store edge weights on deeper endpoints).}{examples/Heavy_light_Decomposition.cpp}[{示範邊權下放、路徑／子樹查詢加值及有序路徑 \texttt{path\_dir}}]
+\inputcodeex{Centroid Decomposition (Dynamic)*}{3_Data_Structure/Centroid_Decomposition.cpp}%
+{1-base \texttt{Cent\_Dec} ($O(n\log n)$ build, $O(\log n)$ mark/dist-sum query). 動態點分樹（免 LCA）；\texttt{modify} 標記點，\texttt{query} 查到所有標記點距離和（用 \texttt{upinfo} 扣同子樹）。}{examples/Centroid_Decomposition.cpp}[{示範內建標記距離和，及外掛 \texttt{BIT} 查距離 $\le K$ 點權和}]
+\inputcodeex{Centroid Decomposition (Static)}{3_Data_Structure/Centroid_Decomp_Static.cpp}%
+{0-base static \texttt{centroid\_decomp(g, solve)} ($O(n\log n)$); supports \texttt{int} or \texttt{pair<int,W>} edges. \texttt{solve(c, dfs)} 內直接用 \texttt{dfs(e, f)} 走子樹（回傳 \texttt{false} 可剪枝，\texttt{void} 也可），逐子樹「收集$\to$先查$\to$再塞$\to$只清動過陣列」。}{examples/Centroid_Decomp_Static.cpp}[{示範無權樹剪枝統計距離 $=k$ 點對及帶權樹遍歷}]
 % \inputcode{Smart Pointer}{3_Data_Structure/Smart_Pointer.cpp}
 \inputcodeex{LiChaoST*}{3_Data_Structure/LiChaoST.cpp}%
-{Line container for integer $x\in[0,n)$, $O(\log n)$. Keeps the \textbf{maximum}; negate for minimum. IDs $\ne-1$; line values within $\pm\texttt{INF}$, arithmetic fits \texttt{ll}. For $n\le0$, insert is ignored, query returns \texttt{-INF}.}{examples/LiChaoST.cpp}
+{Line container for integer $x\in[0,n)$, $O(\log n)$. Keeps the \textbf{maximum}; negate for minimum. IDs $\ne-1$; line values within $\pm\texttt{INF}$, arithmetic fits \texttt{ll}. For $n\le0$, insert is ignored, query returns \texttt{-INF}.}{examples/LiChaoST.cpp}[{插入整數斜截線求 $[0,n)$ 最大值（取負可求最小）}]
 \inputcodeex{XOR Basis}{3_Data_Structure/XOR_Basis.cpp}%
-{Inserts a 64-bit unsigned integer into a linear basis in $O(64)$. \texttt{basis[i]} has highest set bit $i$; a dependent value is discarded. Zero \texttt{basis} before each instance.}{examples/XOR_Basis.cpp}
+{Inserts a 64-bit unsigned integer into a linear basis in $O(64)$. \texttt{basis[i]} has highest set bit $i$; a dependent value is discarded. Zero \texttt{basis} before each instance.}{examples/XOR_Basis.cpp}[{呼叫 \texttt{ins(x)} 將整數插入 64 位元線性基底}]
+\inputcodeex{0-1 Trie}{3_Data_Structure/Trie01.cpp}%
+{Bitwise trie supporting insert/delete (\texttt{add(x,+1/-1)}) and \texttt{max\_xor(x)} in $O(B)$ ($B=30..64$). Use \texttt{clear()} to reuse reserved pool; never hold a node reference across \texttt{pb}.}{examples/Trie01.cpp}[{插入刪除數值、查詢最大 XOR 配對及 \texttt{clear} 清空}]
 \inputcodeex{Treap}{3_Data_Structure/Treap.cpp}%
-{Rotation-free treap, expected $O(\log n)$. Split key $\le k$; \texttt{split2}: first $k$. \texttt{interval(l,r)}: 1-base start, length. Merge disjoint ordered trees. No lazy; propagate in \texttt{kth/Rank/erase} too.}{examples/Treap.cpp}
+{Rotation-free treap, expected $O(\log n)$. Split key $\le k$; \texttt{split2}: first $k$. \texttt{interval(l,r)}: 1-base start, length. Merge disjoint ordered trees. No lazy; propagate in \texttt{kth/Rank/erase} too.}{examples/Treap.cpp}[{無旋 Treap 插入、第 $k$ 小、排名及 $[l,l+\mathrm{len})$ 區間萃取}]
 % \inputcode{Range Chmin Chmax Add Range Sum*}{3_Data_Structure/Range_Chmin_Chmax_Add_Range_Sum.cpp} % test by Lib-Checker Range Chmin Chmax Add Range Sum
 
 
 \section{Flow/Matching}
 % \inputcode{Dinic}{4_Flow_Matching/Dinic.cpp}
 \inputcodeex{Bipartite Matching*}{4_Flow_Matching/Bipartite_Matching.cpp}%
-{Max bipartite matching, Hopcroft-Karp. $O((E+V)\sqrt V)$. 0-base; unmatched: \texttt{mp=-1}, \texttt{mq=l}.}{examples/Bipartite_Matching.cpp}
+{Max bipartite matching, Hopcroft-Karp. $O((E+V)\sqrt V)$. 0-base; unmatched: \texttt{mp=-1}, \texttt{mq=l}. 建模：(1) 偏序最小鏈覆蓋／最長反鏈（Dilworth）：傳遞閉包後$=n-$匹配；(2) 消整列／整行清障礙物$=$最小點覆蓋$=$匹配。}{examples/Bipartite_Matching.cpp}[{建二分圖求最大匹配數並由 \texttt{mp[i]} 讀取配對點}]
 \inputcodeex{Kuhn Munkres*}{4_Flow_Matching/Kuhn_Munkres.cpp}%
-{Max weight \emph{perfect} matching on a square bipartite graph, $O(V^3)$. Must exist; missing edges $=-\texttt{INF}$, $\texttt{INF}>2n\max|w|$. 0-base.}{examples/Kuhn_Munkres.cpp}
+{Max weight \emph{perfect} matching on a square bipartite graph, $O(V^3)$. Must exist; missing edges $=-\texttt{INF}$, $\texttt{INF}>2n\max|w|$. 0-base. 建模：有向圖最小／最大權點不相交環覆蓋（入出度皆 1），拆 $u_L\to v_R$ 即完美匹配。}{examples/Kuhn_Munkres.cpp}[{建方陣二分圖權重求最大權完美匹配（\texttt{-w} 求最小）}]
 \inputcodeex{MincostMaxflow*}{4_Flow_Matching/MincostMaxflow.cpp}%
-{Min cost max flow, initial SPFA + Johnson potentials + Dijkstra (handles negative-cost edges). For $A$ augmentations, $O(VE+A(E+V)\log(E+V))$. For \texttt{s != t}, the entire residual graph must have no negative-cost cycle; each \texttt{solve} returns additional flow/cost (the degenerate \texttt{s == t} query returns \texttt{flow = cost = 0}). Nonnegative capacities; distances $<\texttt{INF}$, arithmetic fits \texttt{ll}. 0-base.}{examples/MincostMaxflow.cpp}
+{Min cost max flow, initial SPFA + Johnson potentials + Dijkstra (handles negative-cost edges). For $A$ augmentations, $O(VE+A(E+V)\log(E+V))$. For \texttt{s != t}, the entire residual graph must have no negative-cost cycle; each \texttt{solve} returns additional flow/cost (the degenerate \texttt{s == t} query returns \texttt{flow = cost = 0}). Nonnegative capacities; distances $<\texttt{INF}$, arithmetic fits \texttt{ll}. 0-base. 建模：(1) 選區間每時刻重疊$\le K$最大權：主鏈 $t\to t+1$ $(K,0)$，區間連 $l\to r$ $(1,-w)$；(2) 凸費用 $ax^2$ 拆容量 1 平行邊（第 $k$ 條費 $a(2k-1)$）；(3) 區間覆蓋需求不等式（志願者招募）：補鬆弛變數後相鄰式相減轉流量守恆。}{examples/MincostMaxflow.cpp}[{加有向容量費用邊並累加求解 \texttt{flow} 與 \texttt{cost}}]
 \inputcodeex{Maximum Simple Graph Matching*}{4_Flow_Matching/Maximum_Simple_Graph_Matching.cpp}%
-{Max matching on a loopless undirected graph (blossom). $O(V^3)$. \texttt{solve()} returns added pairs; unmatched is $n$. 0-base.}{examples/Maximum_Simple_Graph_Matching.cpp}
+{Max matching on a loopless undirected graph (blossom). $O(V^3)$. \texttt{solve()} returns added pairs; unmatched is $n$. 0-base. 建模：(1) 籃子容$\le 3$球且$\le 1$球算半空$\to$每籃拆 3 點連 $K_3$，最大匹配$=$球數$+$半空籃數；(2) 無向圖輪流走不重複點博弈$\to$刪起點 $s$ 後最大匹配數不變$\Leftrightarrow$先手必敗。}{examples/Maximum_Simple_Graph_Matching.cpp}[{建一般無向圖以帶花樹求最大匹配數與 \texttt{match} 表}]
 \inputcodeex{Maximum Weight Matching*}{4_Flow_Matching/Maximum_Weight_Matching.cpp}%
-{Weighted blossom, $O(V^3)$, 1-base; loopless, uses $w>0$ only. \texttt{int} arithmetic must fit. Returns (weight,pairs); ties need not maximise pairs.}{examples/Maximum_Weight_Matching.cpp}
+{Weighted blossom, $O(V^3)$, 1-base; loopless, uses $w>0$ only. \texttt{int} arithmetic must fit. Returns (weight,pairs); ties need not maximise pairs. 建模：奇度點過多（$>20$）的無向圖中國郵差$\to$任兩奇度點連 $\mathrm{BIG}-\mathrm{dist}(u,v)$ 求最大權配對。}{examples/Maximum_Weight_Matching.cpp}[{1-base 建帶權無向圖求一般圖最大權匹配權重與對數}]
 \inputcodeex{SW-mincut}{4_Flow_Matching/SW-mincut.cpp}%
-{Global min cut, Stoer-Wagner. $O(V^3)$, adjacency matrix, undirected nonnegative weights. Sums fit \texttt{int}; \texttt{solve} mutates the matrix. 0-base.}{examples/SW-mincut.cpp}
+{Global min cut, Stoer-Wagner. $O(V^3)$, adjacency matrix, undirected nonnegative weights. Sums fit \texttt{int}; \texttt{solve} mutates the matrix. 0-base.}{examples/SW-mincut.cpp}[{加無向邊權（同邊累加）後求全局最小割值}]
 \inputcodeex{BoundedFlow*(Dinic*)}{4_Flow_Matching/BoundedFlow.cpp}%
-{Flow with $0\le lo\le hi$; circulation or max nonnegative flow ($-1$ if infeasible). Reuses Dinic's \texttt{MaxFlow}; \texttt{MAXN}$\ge n+3$. \texttt{INF} bounds capacities/positive demand sum; \texttt{int} arithmetic fits. Solve once; mutates graph. 0-base.}{examples/BoundedFlow.cpp}
+{Flow with $0\le lo\le hi$; circulation or max nonnegative flow ($-1$ if infeasible). Reuses Dinic's \texttt{MaxFlow}; \texttt{MAXN}$\ge n+3$. \texttt{INF} bounds capacities/positive demand sum; \texttt{int} arithmetic fits. Solve once; mutates graph. 0-base. 建模：(1) 文理分科／團體紅利：全選 A 賺 $c$ 建虛點 $S\to x$（cap $c$）與 $x\to u$（$\infty$），答案$=\sum\text{收益}-\text{最小割}$；(2) 切糕（$x_u\in[1,K]$ 且 $x_u-x_v\le D$）：長 $K$ 鏈邊權 $f_u(k)$，連 $(u,k)\to(v,k-D)$（$\infty$）；(3) 最大密度子圖：二分 $g$ 轉最大權閉合子圖；(4) 實數矩陣取整使行列和亦取整：邊設 $[\lfloor A_{ij}\rfloor,\lceil A_{ij}\rceil]$ 跑可行流。}{examples/BoundedFlow.cpp}[{加流量上下界邊，判無源匯可行流或求 $s\to t$ 最大流}]
 \inputcodeex{Gomory Hu tree*}{4_Flow_Matching/Gomory_Hu_tree.cpp}%
-{All-pairs min cut as a tree ($n-1$ max-flow runs, Gusfield). Needs a MaxFlow named Dinic, built with symmetric nonnegative capacities. 0-base.}{examples/Gomory_Hu_tree.cpp}
+{All-pairs min cut as a tree ($n-1$ max-flow runs, Gusfield). Needs a MaxFlow named Dinic, built with symmetric nonnegative capacities. 0-base.}{examples/Gomory_Hu_tree.cpp}[{先於 \texttt{Dinic} 建圖再求最小割樹，路徑最小值即兩點割}]
 \inputcodeex{Minimum Cost Circulation*}{4_Flow_Matching/MinCostCirculation.cpp}%
-{Min cost circulation via capacity scaling; cancels negative cycles. $O(V(E+1)^2\log(C+2))$. Call \texttt{solve(mxlg)} once: highest bit of max capacity (0 if all zero). 0-base.}{examples/MinCostCirculation.cpp}
+{Min cost circulation via capacity scaling; cancels negative cycles. $O(V(E+1)^2\log(C+2))$. Call \texttt{solve(mxlg)} once: highest bit of max capacity (0 if all zero). 0-base. 建模：含負環費用流／循環調度／選環最大權／LP 對偶（差分約束最小 $L_1$ 修改）直接消負環。}{examples/MinCostCirculation.cpp}[{建圖後傳入最大容量最高位元 \texttt{mxlg} 求最小費用循環流}]
 \subsection{matching}
 \input{4_Flow_Matching/matching.tex}
 
 
 \section{String}
 \inputcodeex{KMP}{5_String/KMP.cpp}%
-{Pattern search, $O(|A|+|B|)$. Prints every 1-based occurrence; an empty pattern matches all $|A|+1$ boundaries. \texttt{nxt} is the prefix-function table.}{examples/KMP.cpp}
+{Pattern search, $O(|A|+|B|)$. Prints every 1-based occurrence; an empty pattern matches all $|A|+1$ boundaries. \texttt{nxt} is the prefix-function table.}{examples/KMP.cpp}[{以範例字串執行 KMP 印出所有 1-base 匹配位置}]
 \inputcodeex{Z-value*}{5_String/Z-value.cpp}%
-{$z[i]=\mathrm{lcp}(s,s[i..])$ in $O(n)$. \textbf{$z[0]$ is left unset.}}{examples/Z-value.cpp}
+{$z[i]=\mathrm{lcp}(s,s[i..])$ in $O(n)$. \textbf{$z[0]$ is left unset.}}{examples/Z-value.cpp}[{呼叫 \texttt{make\_z(s)} 計算各後綴與原字串的 LCP 長度}]
 \inputcodeex{Manacher*}{5_String/Manacher.cpp}%
-{All palindromic radii in $O(n)$ by interleaving \texttt{\%}. Need \texttt{MAXN}$\ge2n+1$. 0-base centre $i$: $z[2i+1]/2$; gap $i,i+1$: $z[2i+2]/2$.}{examples/Manacher.cpp}
+{All palindromic radii in $O(n)$ by interleaving \texttt{\%}. Need \texttt{MAXN}$\ge2n+1$. 0-base centre $i$: $z[2i+1]/2$; gap $i,i+1$: $z[2i+2]/2$.}{examples/Manacher.cpp}[{執行 \texttt{Manacher(s)} 並由 \texttt{z} 陣列讀取奇偶回文半徑}]
 %\inputcode{Suffix Array}{5_String/Suffix_Array.cpp}
 \inputcodeex{SAIS*}{5_String/SAIS-C++20.cpp}%
-{Suffix array plus Kasai height, $O(n+A)$, $A=1+\max s$. \textbf{Needs C++20}; positive ints (unsigned bytes for strings). Direct \texttt{sais}: final 0 sentinel.}{examples/SAIS-C++20.cpp}
+{Suffix array plus Kasai height, $O(n+A)$, $A=1+\max s$. \textbf{Needs C++20}; positive ints (unsigned bytes for strings). Direct \texttt{sais}: final 0 sentinel.}{examples/SAIS-C++20.cpp}[{轉無零位元組後建後綴陣列，取 \texttt{sa/ra/hi}}]
 \inputcodeex{Aho-Corasick Automatan*}{5_String/Aho-Corasick_Automatan.cpp}%
-{Multi-pattern matching. Build $O(\sum|s_i|\sigma)$, scan $O(|T|)$. Use \texttt{rnx} for $O(1)$ transitions; root is node 1, chars are \texttt{c-\textquotesingle A\textquotesingle}. Solve once after scan; empty patterns: seed \texttt{cnt[1]=1} before scan.}{examples/Aho-Corasick_Automatan.cpp}
+{Multi-pattern matching. Build $O(\sum|s_i|\sigma)$, scan $O(|T|)$. Use \texttt{rnx} for $O(1)$ transitions; root is node 1, chars are \texttt{c-\textquotesingle A\textquotesingle}. Solve once after scan; empty patterns: seed \texttt{cnt[1]=1} before scan.}{examples/Aho-Corasick_Automatan.cpp}[{建 AC 自動機掃描文本並以 \texttt{solve} 統計各模式串出現次數}]
 \inputcodeex{Smallest Rotation}{5_String/Smallest_Rotation.cpp}%
-{Lexicographically smallest rotation (Booth/min-notation) in $O(n)$.}{examples/Smallest_Rotation.cpp}
+{Lexicographically smallest rotation (Booth/min-notation) in $O(n)$.}{examples/Smallest_Rotation.cpp}[{呼叫 \texttt{mcp(s)} 取得字串字典序最小循環同構}]
 \inputcodeex{De Bruijn sequence*}{5_String/De_Bruijn_sequence.cpp}%
-{Sequence of length $N+K-1$ with distinct length-$N$ windows ($1\le K\le C^N$). $C\ge1$, $0\le N<\texttt{MAXC}\cdot\texttt{MAXN}$; allocate $N+K-1$ outputs.}{examples/De_Bruijn_sequence.cpp}
+{Sequence of length $N+K-1$ with distinct length-$N$ windows ($1\le K\le C^N$). $C\ge1$, $0\le N<\texttt{MAXC}\cdot\texttt{MAXN}$; allocate $N+K-1$ outputs.}{examples/De_Bruijn_sequence.cpp}[{產生長度 $N+K-1$、含 $K$ 個相異長 $N$ 視窗之序列}]
 \inputcodeex{Extended SAM*}{5_String/exSAM.cpp}%
-{Generalised suffix automaton over many strings; \texttt{cnt} gives occurrences per state. Chars are \texttt{c-\textquotesingle a\textquotesingle}. Insert all, build once, solve once; clones must fit $2N$ states.}{examples/exSAM.cpp}
+{Generalised suffix automaton over many strings; \texttt{cnt} gives occurrences per state. Chars are \texttt{c-\textquotesingle a\textquotesingle}. Insert all, build once, solve once; clones must fit $2N$ states.}{examples/exSAM.cpp}[{建多串廣義 SAM：算相異子串數、查出現次數及多串最長公共子串}]
 \inputcodeex{PalTree*}{5_String/PalTree.cpp}%
-{Eertree for lowercase letters: distinct palindromic substrings and occurrences in $O(n\sigma)$. \texttt{add} takes char codes; \texttt{count()} once after all add.}{examples/PalTree.cpp}
+{Eertree for lowercase letters: distinct palindromic substrings and occurrences in $O(n\sigma)$. \texttt{add} takes char codes; \texttt{count()} once after all add.}{examples/PalTree.cpp}[{逐字元建回文樹，統計各回文子串出現次數與相異總數}]
 \inputcodeex{Main Lorentz}{5_String/MainLorentz.cpp}%
-{All tandem repeats in $O(n\log n+\texttt{kN})$, stored as inclusive 0-base start-ranges per period. Supports every byte value; \texttt{main\_lorentz} clears \texttt{rep}. Require $\lfloor n/2\rfloor<\texttt{kN}$.}{examples/MainLorentz.cpp}
+{All tandem repeats in $O(n\log n+\texttt{kN})$, stored as inclusive 0-base start-ranges per period. Supports every byte value; \texttt{main\_lorentz} clears \texttt{rep}. Require $\lfloor n/2\rfloor<\texttt{kN}$.}{examples/MainLorentz.cpp}[{執行後從 \texttt{rep[l]} 讀取所有週期 $l$ 的重疊平方串起點區間}]
 
 
 \section{Math}
@@ -136,49 +154,49 @@
 \inputcodedesc{Floor Enumeration}{6_Math/floor_enumeration.cpp}%
 {Enumerates the $O(\sqrt n)$ distinct values of $\lfloor n/i\rfloor$ with their index ranges. Requires $0\le n<\texttt{INT\_MAX}$.}
 \inputcodeex{Modular Binomial / Lucas}{6_Math/Mod_Binomial.cpp}%
-{Requires \texttt{ModArithmetic}, prime $p$, and $0\le N<p$. Precompute factorials / inverse factorials in $O(N+\log p)$, query $\binom nk$ in $O(1)$ for $n\le N$. Invalid $k$ returns 0. Lucas handles large $n$ in $O(\log_p n)$, but needs the full $N=p-1$ table: use only small primes.}{examples/Mod_Binomial.cpp}
+{Requires \texttt{ModArithmetic}, prime $p$, and $0\le N<p$. Precompute factorials / inverse factorials in $O(N+\log p)$, query $\binom nk$ in $O(1)$ for $n\le N$. Invalid $k$ returns 0. Lucas handles large $n$ in $O(\log_p n)$, but needs the full $N=p-1$ table: use only small primes.}{examples/Mod_Binomial.cpp}[{預處理階乘求模組合數，或以小質數執行 Lucas 定理}]
 \inputcodeex{Linear Congruence}{6_Math/Linear_Congruence.cpp}%
-{All solutions of $ax\equiv b\pmod n$ in $[0,n)$, sorted. Requires \texttt{exgcd}, $n>0$; signed $a,b$ are normalized. Empty if $\gcd(a,n)\nmid b$; otherwise exactly $\gcd(a,n)$ solutions. $O(\log n+\gcd(a,n))$ time; output can be large.}{examples/Linear_Congruence.cpp}
+{All solutions of $ax\equiv b\pmod n$ in $[0,n)$, sorted. Requires \texttt{exgcd}, $n>0$; signed $a,b$ are normalized. Empty if $\gcd(a,n)\nmid b$; otherwise exactly $\gcd(a,n)$ solutions. $O(\log n+\gcd(a,n))$ time; output can be large.}{examples/Linear_Congruence.cpp}[{求線性同餘 $4x\equiv 2\pmod 6$ 在 $[0,6)$ 的全部解}]
 \inputcodeex{Mod Min}{6_Math/ModMin.cpp}%
-{Smallest $k\ge0$ with $l\le ak\bmod m\le r$, $O(\log m)$; $-1$ if none. Requires $m>0$, $0\le a<m$, $0\le l\le r<m$, and all intermediate products/sums fitting \texttt{ll}.}{examples/ModMin.cpp}
+{Smallest $k\ge0$ with $l\le ak\bmod m\le r$, $O(\log m)$; $-1$ if none. Requires $m>0$, $0\le a<m$, $0\le l\le r<m$, and all intermediate products/sums fitting \texttt{ll}.}{examples/ModMin.cpp}[{求最小 $k\ge 0$ 使 $4\le 3k\bmod 7\le 5$}]
 \inputcodeex{Linear Mod Inverse}{6_Math/Mod_Inverse.cpp}%
-{All inverses $1..N$ in $O(N)$. Function-body snippet: supply \texttt{N}, \texttt{mod}, and \texttt{inv} first. \textbf{Requires prime \texttt{int mod} and $1\le N<\mathrm{mod}$.} For an arbitrary modulus or one inverse, use \texttt{ModArithmetic::inv}.}{examples/Mod_Inverse.cpp}
-\inputcodedesc{Linear Filter Mu}{6_Math/getMu.cpp}%
-{Mobius function by linear sieve, $O(n)$; also leaves the prime list in \texttt{p}. Require $n\ge1$; zero \texttt{flg,tot} first; \texttt{p} is 1-base.}
+{All inverses $1..N$ in $O(N)$. Function-body snippet: supply \texttt{N}, \texttt{mod}, and \texttt{inv} first. \textbf{Requires prime \texttt{int mod} and $1\le N<\mathrm{mod}$.} For an arbitrary modulus or one inverse, use \texttt{ModArithmetic::inv}.}{examples/Mod_Inverse.cpp}[{設定 $N$ 與質數模後線性遞推求 $1..N$ 模反元素}]
+\inputcodedesc{Linear Sieve (Mu / Phi)}{6_Math/getMu.cpp}%
+{Linear sieve $O(n)$ for $\mu$ and primes \texttt{p} (1-base), with inline transitions for $\varphi$, \texttt{lpf}, $d$, $\sigma$; plus single-value \texttt{euler\_phi(x)} in $O(\sqrt x)$. Require $n\ge1$; zero \texttt{flg,tot} first.}
 \inputcodedesc{Gaussian integer gcd}{6_Math/Gaussian_gcd.cpp}%
 {GCD over $\mathbb{Z}[i]$; local \texttt{rnd} rounds the quotient to the nearest Gaussian integer. Requires $b\ne0$ and fitting \texttt{ll} arithmetic.}
 \inputcodedesc{GaussElimination}{6_Math/Gaussian_Eliminatin.cpp}%
 {Gauss-Jordan on $n\times w$ doubles, $n\le w$, $O(n^2w)$. Max-abs pivots in first $n$ columns, cutoff $10^{-12}$. Reduces matrix only; no solution/status. Absolute epsilon is scale-sensitive; use fractions for exactness.}
 \inputcodeex{floor sum*}{6_Math/floor_sum.cpp}%
-{$\sum_{i=0}^{n-1}\lfloor(ai+b)/m\rfloor$ in logarithmic time. Requires $n\ge0,m>0,a,b\ge0$ and all intermediate arithmetic fitting \texttt{ll}; this version does not handle negative $a,b$. Returns the integer sum, not a residue.}{examples/floor_sum.cpp}
+{$\sum_{i=0}^{n-1}\lfloor(ai+b)/m\rfloor$ in logarithmic time. Requires $n\ge0,m>0,a,b\ge0$ and all intermediate arithmetic fitting \texttt{ll}; this version does not handle negative $a,b$. Returns the integer sum, not a residue.}{examples/floor_sum.cpp}[{計算 $\sum_{i=0}^{3}\lfloor(3i+2)/5\rfloor$ 之類歐幾里得總和}]
 \inputcodeex{Miller Rabin*}{6_Math/Miller_Rabin.cpp}%
-{Deterministic primality via 7 witnesses; the supplied wrapper handles $n<2$. This \texttt{ll} interface covers $n\le\mathrm{LLONG\_MAX}$. $O(\log n)$ per witness. Use the example's 128-bit \texttt{mul} and \texttt{prime} wrapper.}{examples/Miller_Rabin.cpp}
+{Deterministic primality via 7 witnesses; the supplied wrapper handles $n<2$. This \texttt{ll} interface covers $n\le\mathrm{LLONG\_MAX}$. $O(\log n)$ per witness. Use the example's 128-bit \texttt{mul} and \texttt{prime} wrapper.}{examples/Miller_Rabin.cpp}[{提供 128 位元模乘 \texttt{mul} 與確定性 7 底數 \texttt{prime(n)} 包裝}]
 %\inputcode{Big number}{6_Math/Big_number.cpp} % 超級大數（沒用）
 \inputcodedesc{Fraction}{6_Math/Fraction.cpp}%
 {Exact rational with auto-reduction. \textbf{\texttt{ll} numerator/denominator overflow easily} after a few operations; no divide-by-zero check. Exclude \texttt{LLONG\_MIN} and zero denominators/divisors.}
 \inputcodeex{Simultaneous Equations}{6_Math/Simultaneous_Equations.cpp}%
-{Exact Gauss-Jordan over \texttt{fraction}; returns $-1$ if inconsistent, else the rank. Requires Fraction.cpp. Solution in \texttt{sol}, free variables zero; overwrites \texttt{M}.}{examples/Simultaneous_Equations.cpp}
+{Exact Gauss-Jordan over \texttt{fraction}; returns $-1$ if inconsistent, else the rank. Requires Fraction.cpp. Solution in \texttt{sol}, free variables zero; overwrites \texttt{M}.}{examples/Simultaneous_Equations.cpp}[{填入分數增廣矩陣求解線性方程組並讀 \texttt{sol} 與秩}]
 \inputcodeex{Pollard Rho*}{6_Math/Pollard_Rho.cpp}%
-{Factorises positive \texttt{ll} integers, heuristic $O(n^{1/4})$. Requires \texttt{prime} and 128-bit \texttt{mul} from the Miller--Rabin example. Factors accumulate in \texttt{cnt}; clear it before each new number.}{examples/Pollard_Rho.cpp}
+{Factorises positive \texttt{ll} integers, heuristic $O(n^{1/4})$. Requires \texttt{prime} and 128-bit \texttt{mul} from the Miller--Rabin example. Factors accumulate in \texttt{cnt}; clear it before each new number.}{examples/Pollard_Rho.cpp}[{清空 \texttt{cnt} 後分解 $n$ 並走訪質因數次方表}]
 \inputcodeex{Simplex Algorithm}{6_Math/Simplex_Algorithm.cpp}%
-{$\max cx$ s.t. $Ax\le b,x\ge0$; $-1$ means unbounded/infeasible or a valid optimum. $n$ constraints, $m$ variables, 0-indexed; $n+2\le\texttt{MAXN}$, $m+2\le\texttt{MAXM}$. \texttt{x} holds the solution on success.}{examples/Simplex_Algorithm.cpp}
+{$\max cx$ s.t. $Ax\le b,x\ge0$; $-1$ means unbounded/infeasible or a valid optimum. $n$ constraints, $m$ variables, 0-indexed; $n+2\le\texttt{MAXN}$, $m+2\le\texttt{MAXM}$. \texttt{x} holds the solution on success.}{examples/Simplex_Algorithm.cpp}[{填入約束矩陣與目標係數，執行單純形法求最優值與解}]
 %\inputcode{Schreier-Sims Algorithm*}{6_Math/SchreierSims.cpp} % test by XVI Opencup GP of Ekaterinburg H
 \inputcodeex{chineseRemainder}{6_Math/chineseRemainder.cpp}%
-{Merge $x\equiv x_1\pmod{m_1}$ and $x\equiv x_2\pmod{m_2}$, including non-coprime moduli. Requires \texttt{exgcd}, $m_1,m_2>0$, and $\operatorname{lcm}(m_1,m_2)\le\mathrm{LLONG\_MAX}$. Returns the least nonnegative solution, or $-1$ if inconsistent. Uses 128-bit intermediates. $O(\log\min(m_1,m_2))$; iterate to merge more equations.}{examples/chineseRemainder.cpp}
+{Merge $x\equiv x_1\pmod{m_1}$ and $x\equiv x_2\pmod{m_2}$, including non-coprime moduli. Requires \texttt{exgcd}, $m_1,m_2>0$, and $\operatorname{lcm}(m_1,m_2)\le\mathrm{LLONG\_MAX}$. Returns the least nonnegative solution, or $-1$ if inconsistent. Uses 128-bit intermediates. $O(\log\min(m_1,m_2))$; iterate to merge more equations.}{examples/chineseRemainder.cpp}[{合併非互質同餘式 $x\equiv 2\pmod 6$ 與 $x\equiv 5\pmod 9$}]
 \inputcodeex{Factorial without prime factor*}{6_Math/fac_no_p.cpp}%
-{$n!$ with all factors $p$ removed, modulo $p^k$. Requires $n\ge0$, prime $p$, $k\ge1$, $p^k<\min(\texttt{MAXP},\texttt{INT\_MAX})$, and products fitting \texttt{ll}. $O(p^k+\log_p n)$ time, $O(\texttt{MAXP})$ space. This returns only the unit part; account for the exponent of $p$ separately when computing a factorial or binomial modulo $p^k$.}{examples/fac_no_p.cpp}
+{$n!$ with all factors $p$ removed, modulo $p^k$. Requires $n\ge0$, prime $p$, $k\ge1$, $p^k<\min(\texttt{MAXP},\texttt{INT\_MAX})$, and products fitting \texttt{ll}. $O(p^k+\log_p n)$ time, $O(\texttt{MAXP})$ space. This returns only the unit part; account for the exponent of $p$ separately when computing a factorial or binomial modulo $p^k$.}{examples/fac_no_p.cpp}[{計算 $10!$ 除去所有質因數 $3$ 後模 $27$ 之餘數}]
 \inputcodeex{Jacobi / Modular Square Root}{6_Math/QuadraticResidue.cpp}%
-{\texttt{Jacobi(a,m)} needs positive odd $m$; returns $-1,0,1$ in $O(\log m)$. For composite $m$, $+1$ does not guarantee a square. \texttt{QuadraticResidue(a,p)} uses Cipolla: prime $2\le p\le\mathrm{INT\_MAX}$, expected $O(\log p)$; returns one root in $[0,p)$ or $-1$. Signed input is normalized.}{examples/QuadraticResidue.cpp}
+{\texttt{Jacobi(a,m)} needs positive odd $m$; returns $-1,0,1$ in $O(\log m)$. For composite $m$, $+1$ does not guarantee a square. \texttt{QuadraticResidue(a,p)} uses Cipolla: prime $2\le p\le\mathrm{INT\_MAX}$, expected $O(\log p)$; returns one root in $[0,p)$ or $-1$. Signed input is normalized.}{examples/QuadraticResidue.cpp}[{算 Jacobi 符號並用 Cipolla 求模 $13$ 平方根及另一根}]
 \inputcodeex{Modular Determinant}{6_Math/Determinant.cpp}%
-{Euclidean elimination without modular inverses, $O(n^3\max(1,\log P))$; composite moduli work too. Supply \texttt{MAXN}, positive \texttt{ll} modulus \texttt{P}, and a square matrix with entries in $[0,P)$. Returns the determinant modulo $P$ and overwrites the matrix. 128-bit products.}{examples/Determinant.cpp}
+{Euclidean elimination without modular inverses, $O(n^3\max(1,\log P))$; composite moduli work too. Supply \texttt{MAXN}, positive \texttt{ll} modulus \texttt{P}, and a square matrix with entries in $[0,P)$. Returns the determinant modulo $P$ and overwrites the matrix. 128-bit products.}{examples/Determinant.cpp}[{填入方陣於模 $P$（可合數）下求行列式（會覆寫矩陣）}]
 \inputcodedesc{PiCount*}{6_Math/PiCount.cpp}%
 {$\pi(n)$ for $n\le10^{13}$; $n\le1$ returns 0. Conservative $O(n^{3/4})$ time bound, $O(\sqrt n)$ space.}
 \inputcodeex{Discrete Log*}{6_Math/DiscreteLog.cpp}%
-{Call the 3-argument version: smallest $k\ge0$ with $x^k\equiv y\pmod m$, or $-1$. Expected $O(\sqrt m)$ time/space. Requires positive \texttt{int} $m$ and $x,y\in[0,m)$; non-coprime bases work. Supply \texttt{fpow(x,k,m)} for verification. The 4-argument version is internal.}{examples/DiscreteLog.cpp}
+{Call the 3-argument version: smallest $k\ge0$ with $x^k\equiv y\pmod m$, or $-1$. Expected $O(\sqrt m)$ time/space. Requires positive \texttt{int} $m$ and $x,y\in[0,m)$; non-coprime bases work. Supply \texttt{fpow(x,k,m)} for verification. The 4-argument version is internal.}{examples/DiscreteLog.cpp}[{補上快速冪 \texttt{fpow} 驗證函式並求 $2^k\equiv 8\pmod{13}$}]
 \inputcodeex{Berlekamp Massey}{6_Math/Berlekamp-Massey.cpp}%
-{Finds recurrence coefficients in $O(n^2)$: $a_i=\sum_j c_j a_{i-j-1}$. Requires a caller-provided field type \texttt{T} with zero value-initialization, arithmetic, division, and comparison with zero. For modular arithmetic use a prime-modulus \texttt{mint}; composite-modulus division is invalid. Returns coefficients only.}{examples/Berlekamp-Massey.cpp}
+{Finds recurrence coefficients in $O(n^2)$: $a_i=\sum_j c_j a_{i-j-1}$. Requires a caller-provided field type \texttt{T} with zero value-initialization, arithmetic, division, and comparison with zero. For modular arithmetic use a prime-modulus \texttt{mint}; composite-modulus division is invalid. Returns coefficients only.}{examples/Berlekamp-Massey.cpp}[{輸入費波那契前幾項推導線性遞迴係數 $\{1,1\}$}]
 \inputcodeex{Linear Recurrence (Kitamasa)}{6_Math/Linear_Recurrence.cpp}%
-{$n$-th term in $O(k^2\log n)$ (matrix power: $O(k^3\log n)$); \texttt{c} from Berlekamp-Massey.}{examples/Linear_Recurrence.cpp}
+{$n$-th term in $O(k^2\log n)$ (matrix power: $O(k^3\log n)$); \texttt{c} from Berlekamp-Massey.}{examples/Linear_Recurrence.cpp}[{以初值與遞迴係數求第 $10^{18}$ 項費波那契數}]
 \subsection{Primes}
 {\footnotesize Handy primes for hashing and NTT moduli, from small values up to $2^{61}-1$ and near $2^{64}$.\par}\vspace{-0.6em}%
 \lstinputlisting{6_Math/Primes.cpp}
@@ -195,14 +213,14 @@
 
 \section{Polynomial}
 \inputcodeex{Fast Fourier Transform}{7_Polynomial/FFT_chrislaiisme.cpp}%
-{Iterative complex FFT and integer convolution via \texttt{mult}, $O(n\log n)$. \texttt{fft} requires a positive power-of-two length; \texttt{mult} returns empty if either coefficient vector is empty, otherwise exactly $|a|+|b|-1$ rounded coefficients. Double precision limits coefficient size.}{examples/Fast_Fourier_Transform.cpp}
+{Iterative complex FFT and integer convolution via \texttt{mult}, $O(n\log n)$. \texttt{fft} requires a positive power-of-two length; \texttt{mult} returns empty if either coefficient vector is empty, otherwise exactly $|a|+|b|-1$ rounded coefficients. Double precision limits coefficient size.}{examples/Fast_Fourier_Transform.cpp}[{呼叫 \texttt{mult(a,b)} 以複數 FFT 計算整數多項式卷積}]
 \input{7_Polynomial/Number_Theory_Transform_Prime}
 \inputcodeex{Number Theory Transform*}{7_Polynomial/NTT_chrislaiisme.cpp}%
-{Iterative NTT and convolution via \texttt{mult}, $O(n\log n)$ modulo 998244353. Direct \texttt{ntt} input lengths must be positive powers of two up to $2^{23}$; coefficients are residues modulo 998244353. \texttt{mult} returns empty if either vector is empty. The listing defines \texttt{int} as \texttt{long long}; contain or undefine the macro after use.}{examples/Number_Theory_Transform.cpp}
+{Iterative NTT and convolution via \texttt{mult}, $O(n\log n)$ modulo 998244353. Direct \texttt{ntt} input lengths must be positive powers of two up to $2^{23}$; coefficients are residues modulo 998244353. \texttt{mult} returns empty if either vector is empty. The listing defines \texttt{int} as \texttt{long long}; contain or undefine the macro after use.}{examples/Number_Theory_Transform.cpp}[{呼叫 \texttt{mult(a,b)} 在模 $998244353$ 下計算 NTT 卷積}]
 \inputcodeex{Fast Walsh Transform*}{7_Polynomial/Fast_Walsh_Transform.cpp}%
-{or/and/xor convolution, $O(n\log n)$; file implements or. Subset convolution: $O(2^LL^2)$, $L\le21$. $n=2^k$, $k\le29$; C++20; 528 MiB scratch. \texttt{int} arithmetic must fit.}{examples/Fast_Walsh_Transform.cpp}
+{or/and/xor convolution, $O(n\log n)$; file implements or. Subset convolution: $O(2^LL^2)$, $L\le21$. $n=2^k$, $k\le29$; C++20; 528 MiB scratch. \texttt{int} arithmetic must fit.}{examples/Fast_Walsh_Transform.cpp}[{示範 FWT 正逆變換做位元卷積，及子集卷積 \texttt{subset\_convolution}}]
 \inputcodeex{Value Polynomial}{7_Polynomial/Value_Poly.cpp}%
-{Polynomial held as consecutive point values; Lagrange eval and prefix-sum lift in $O(n)$. Requires prime-field \texttt{mint} with canonical \texttt{.v}, \texttt{ifac}, and \texttt{inegfac} precomputed through size$-1<P$. Before \texttt{raise}, size$<P$.}{examples/Value_Poly.cpp}
+{Polynomial held as consecutive point values; Lagrange eval and prefix-sum lift in $O(n)$. Requires prime-field \texttt{mint} with canonical \texttt{.v}, \texttt{ifac}, and \texttt{inegfac} precomputed through size$-1<P$. Before \texttt{raise}, size$<P$.}{examples/Value_Poly.cpp}[{給連續點值求任意點值 \texttt{get\_val} 並做前綴和多項式 \texttt{raise}}]
 \subsection{Newton's Method}
 \input{7_Polynomial/Newton.tex}
 
@@ -212,14 +230,14 @@
 {Point/line primitives the rest of this section depends on: \texttt{*} is dot, \texttt{\^} is cross; \texttt{project}, \texttt{reflect}, segment \texttt{inside}, \texttt{SegmentIntersect} (endpoints included). \textbf{\texttt{Intersect} divides by zero on parallel lines.} Unit vectors and projection/reflection require nonzero directions.}
 % KD Tree: see Data Structure section (identical file, was duplicated here)
 \inputcodeex{Delaunay Triangulation}{8_Geometry/Triangulation.cpp}%
-{Divide-and-conquer quad-edge Delaunay, $O(n\log n)$. \textbf{Points must be distinct}, integer, $|x|,|y|\le5\cdot10^8$ (\texttt{\_\_int128} in-circle test). Returns CCW triangles with no input point strictly inside any circumcircle; empty if fewer than 3 points or all collinear. Cocircular points give one valid triangulation.}{examples/Delaunay.cpp}
+{Divide-and-conquer quad-edge Delaunay, $O(n\log n)$. \textbf{Points must be distinct}, integer, $|x|,|y|\le5\cdot10^8$ (\texttt{\_\_int128} in-circle test). Returns CCW triangles with no input point strictly inside any circumcircle; empty if fewer than 3 points or all collinear. Cocircular points give one valid triangulation.}{examples/Delaunay.cpp}[{傳入相異整數點集回傳 CCW 德勞內三角剖分結果}]
 %\inputcodewithtext{Voronoi Diagram}{8_Geometry/Triangulation_Vonoroi_short.cpp}{Vertices in Voronoi Diagram are circumcenters of triangles in the Delaunay Triangulation.}
 \inputcodedesc{Sector Area}{8_Geometry/sectorArea.cpp}%
 {Area of the sector between two nonzero vectors, $O(1)$; $r\ge0$. \textbf{Returns the minor arc} --- subtract from the full disc for the major one.}
 \inputcodeex{Half Plane Intersection}{8_Geometry/halfPlaneIntersect.cpp}%
-{Intersection polygon of half planes in $O(n\log n)$; feasible side is \emph{left} of each nonzero line. Requires a bounded positive-area region (add a box); equal directions need exactly equal \texttt{o}. Sorts input in place.}{examples/halfPlaneIntersect.cpp}
+{Intersection polygon of half planes in $O(n\log n)$; feasible side is \emph{left} of each nonzero line. Requires a bounded positive-area region (add a box); equal directions need exactly equal \texttt{o}. Sorts input in place.}{examples/halfPlaneIntersect.cpp}[{給定四條半平面有向線段（取左側）求交出單位正方形}]
 \inputcodeex{Rotating Sweep Line}{8_Geometry/rotatingSweepLine.cpp}%
-{Sweeps all $\binom n2$ directions in $O(n^2\log n)$; points must be distinct with no three collinear. \texttt{rotatingSweepLineOrder} returns the final order, while the legacy void wrapper preserves the old call shape.}{examples/rotatingSweepLine.cpp}
+{Sweeps all $\binom n2$ directions in $O(n^2\log n)$; points must be distinct with no three collinear. \texttt{f(a,b,p,id)} fires right before swapping \texttt{a,b}: \texttt{id[0..p-1]} 左側（遠$\to$近）、\texttt{id[p,p+1]} 為 $a,b$ 本人、\texttt{id[p+2..n-1]} 右側（近$\to$遠）。}{examples/rotatingSweepLine.cpp}[{傳入 lambda 求點集最小與最大面積三角形（$O(n^2\log n)$）}]
 \inputcodedesc{Triangle Center}{8_Geometry/triangleCenter.cpp}%
 {Circumcentre, centroid, orthocentre (via the Euler line) and incentre, each $O(1)$. \textbf{Degenerate (collinear) input divides by zero.}}
 \inputcodedesc{Polygon Center}{8_Geometry/center.cpp}%
@@ -227,7 +245,7 @@
 \inputcodedesc{Maximum Triangle}{8_Geometry/maxTriangleOfConvex.cpp}%
 {Largest triangle inscribed in a convex polygon in $O(n^2)$: fix one vertex and advance the other two monotonically. Hull indices must be in cyclic order (CW or CCW).}
 \inputcodeex{Point in Polygon}{8_Geometry/PointInPolygon.cpp}%
-{Ray casting, $O(n)$ per query; works for any simple polygon (concave ok), CW or CCW. Returns 0 outside, 1 on the boundary, 2 strictly inside. Uses \texttt{double} with \texttt{eps}; no repeated adjacent vertices (zero-length edge divides by zero), do not repeat the first vertex.}{examples/PointInPolygon.cpp}
+{Ray casting, $O(n)$ per query; works for any simple polygon (concave ok), CW or CCW. Returns 0 outside, 1 on the boundary, 2 strictly inside. Uses \texttt{double} with \texttt{eps}; no repeated adjacent vertices (zero-length edge divides by zero), do not repeat the first vertex.}{examples/PointInPolygon.cpp}[{對凹多邊形測試點在內部（2）、邊界（1）與凹口外部（0）}]
 \inputcodedesc{Circle}{8_Geometry/circle.cpp}%
 {Nonnegative-radius circle intersection points and area, circle-segment crossing, and circle $\cap$ triangle area. All $O(1)$. Coincident circles return an empty finite-point list; a zero-length segment is treated as one point. Triangle circle is at the origin; vector takes 3 vertices.}
 \inputcodedesc{Tangent of Circles and Points to Circle}{8_Geometry/CircleTangent.cpp}%
@@ -237,29 +255,37 @@
 \inputcodedesc{Minimun Distance of 2 Polygons}{8_Geometry/minDistOfTwoConvex.cpp}%
 {Minimum distance of nonempty convex polygons in cyclic CW/CCW order, $O(n+m)$ time/space via Minkowski difference. Returns 0 for overlap or touching; point/segment and repeated/collinear boundary vertices supported.}
 \inputcodeex{2D Convex Hull}{8_Geometry/convexHull.cpp}%
-{Monotone chain in $O(n\log n)$ (collinear points dropped), plus \texttt{CH} for $O(\log n)$ extreme-point, line-intersection, containment and tangent queries. \texttt{CH} needs a strictly convex CCW hull, at least 3 vertices.}{examples/convexHull.cpp}
+{Monotone chain in $O(n\log n)$ (collinear points dropped), plus \texttt{CH} for $O(\log n)$ extreme-point, line-intersection, containment and tangent queries. \texttt{CH} needs a strictly convex CCW hull, at least 3 vertices.}{examples/convexHull.cpp}[{建構逆時針凸包並建立 \texttt{CH} 結構查詢點是否在內部}]
 \inputcodedesc{3D Convex Hull}{8_Geometry/convex3D.cpp}%
 {Incremental 3D hull in $O(n^2)$; \texttt{faces()} counts coplanar face groups in $O(m)$. \textbf{Input must not contain duplicate points.} Set $0\le n\le1010$, $m=0$; input is permuted.}
 \inputcodeex{Minimum Enclosing Circle}{8_Geometry/MinimumEnclosingCircle.cpp}%
-{Welzl randomised incremental with \texttt{shuffle}, expected $O(n)$. \texttt{pt()} must be origin; empty: radius 0. Recenter ill-scaled data.}{examples/MinimumEnclosingCircle.cpp}
+{Welzl randomised incremental with \texttt{shuffle}, expected $O(n)$. \texttt{pt()} must be origin; empty: radius 0. Recenter ill-scaled data.}{examples/MinimumEnclosingCircle.cpp}[{傳入點集呼叫 \texttt{min\_enclosing} 求最小包覆圓}]
 \inputcodeex{Closest Pair}{8_Geometry/ClosestPair.cpp}%
-{Sweep line in $O(n\log n)$, with $O(n)$ auxiliary space. \textbf{\texttt{p[]} must already be sorted by $x$}; the array is preserved. Inclusive 0-base $[l,r]$; $l\ge r$ returns \texttt{1e9}.}{examples/ClosestPair.cpp}
+{Sweep line in $O(n\log n)$, with $O(n)$ auxiliary space. \textbf{\texttt{p[]} must already be sorted by $x$}; the array is preserved. Inclusive 0-base $[l,r]$; $l\ge r$ returns \texttt{1e9}.}{examples/ClosestPair.cpp}[{依 $x$ 排序點陣列後求區間 $[0,n-1]$ 最近點對距離}]
 
 \section{Else}
 \inputcodeex{Cyclic Ternary Search*}{9_Else/cyc_tsearch.cpp}%
-{Minimum of a \textbf{cyclically shifted} unimodal array in $O(\log n)$; \texttt{pred(a,b)} means $f(a)<f(b)$; returns an index. The cyclic U-shape must have pairwise-distinct values (equivalently, strict comparisons); $n\ge1$.}{examples/cyc_tsearch.cpp}
+{Minimum of a \textbf{cyclically shifted} unimodal array in $O(\log n)$; \texttt{pred(a,b)} means $f(a)<f(b)$; returns an index. The cyclic U-shape must have pairwise-distinct values (equivalently, strict comparisons); $n\ge1$.}{examples/cyc_tsearch.cpp}[{傳入小於比較子於循環單峰陣列找最小值索引}]
 \inputcodeex{CDQ: k-D Dominance Count}{9_Else/CDQ_Dominance.cpp}%
-{For each point, counts other points $\le$ it in every coordinate (ties and duplicates counted). Equal-length rows, $k\ge0$ dims. Lexicographic sort removes dim 0, each CDQ layer removes one more, the last uses a BIT: $O(n\log^{\max(1,k-1)}n)$ for fixed $k\ge1$. $k=0$ gives $n-1$. Requires C++20 (\texttt{std::span}).}{examples/CDQ_Dominance.cpp}
+{For each point, counts other points $\le$ it in every coordinate (ties and duplicates counted). Equal-length rows, $k\ge0$ dims. Lexicographic sort removes dim 0, each CDQ layer removes one more, the last uses a BIT: $O(n\log^{\max(1,k-1)}n)$ for fixed $k\ge1$. $k=0$ gives $n-1$. Requires C++20 (\texttt{std::span}).}{examples/CDQ_Dominance.cpp}[{算 3D 點集各點被支配數並統計支配計數直方圖}]
+\inputcodeex{CDQ (k-D Offline / DP)}{9_Else/CDQ_General.cpp}%
+{In-order $D$-level CDQ on \texttt{CdqItem\{id,up,qu\}} ($O(n\log^{D+1}n)$ with 1D BIT/ZKW for the last dim), C++20 \texttt{span}. 統一處理 2D/3D 離線修改查詢（\texttt{D=1/2}）與高維 DP CDQ（中序保證左半先算完）。}{examples/CDQ_General.cpp}[{示範 \texttt{D=1} 二維離線矩形加減查與 \texttt{D=2} 三維 LIS DP}]
+\inputcodeex{Parallel Binary Search}{9_Else/Parallel_Binary_Search.cpp}%
+{In-place \texttt{std::span} + \texttt{ranges::stable\_partition} + \texttt{midpoint} over $[vl, vr]$ (safe for \texttt{INT\_MIN..INT\_MAX}). Mark \texttt{go\_left} and apply DS updates in \texttt{split}, never inside \texttt{stable\_partition}.}{examples/Parallel_Binary_Search.cpp}[{配合 BIT 以整體二分處理帶修改區間第 $k$ 小查詢}]
 \inputcodeex{Mo's Algorithm(With modification)}{9_Else/Mos_Algorithm_With_modification.cpp}%
-{Mo's with point updates, common block $N^{2/3}$, $O(N^{5/3})$ for $O(N)$ queries/updates. 0-base inclusive ranges; start empty at $T=0$. Callbacks apply/undo 1-based updates and report queries. C++20.}{examples/Mos_Algorithm_With_modification.cpp}
+{Mo's with point updates, common block $N^{2/3}$, $O(N^{5/3})$ for $O(N)$ queries/updates. 0-base inclusive ranges; start empty at $T=0$. Callbacks apply/undo 1-based updates and report queries. C++20.}{examples/Mos_Algorithm_With_modification.cpp}[{設定塊大小 $n^{2/3}$ 並傳入修改／撤銷／點加減回呼求解}]
 \inputcodeex{Mo's Algorithm On Tree}{9_Else/Mos_Algorithm_On_Tree.cpp}%
-{Path queries via a 0-base $2n$ Euler bracket sequence; sorting/flips $O(q\log q+n^2/B+qB)$ with common block $B>0$. Constructor takes caller's LCA; \texttt{solve} handles the extra LCA. Start empty; \texttt{flip} toggles vertices.}{examples/Mos_Algorithm_On_Tree.cpp}
+{Path queries via a 0-base $2n$ Euler bracket sequence; sorting/flips $O(q\log q+n^2/B+qB)$ with common block $B>0$. Constructor takes caller's LCA; \texttt{solve} handles the extra LCA. Start empty; \texttt{flip} toggles vertices.}{examples/Mos_Algorithm_On_Tree.cpp}[{以歐拉序與 \texttt{get\_lca} 建查詢並傳入頂點翻轉 \texttt{toggle} 求解}]
+\inputcodeex{Rollback Mo's Algorithm}{9_Else/Rollback_Mo.cpp}%
+{Add-only Mo's grouped by left block (\texttt{blk[b]}) with \texttt{RollbackHist} ($O(N\sqrt Q)$); 0-base inclusive $[l,r]$. Right end sorted strictly ascending (no zig-zag); keep rollback-tracked vectors fixed-size.}{examples/Rollback_Mo.cpp}[{搭配 \texttt{RollbackHist} 快照還原實作只加不減回滾莫隊}]
 \subsection{Additional Mo's Algorithm Trick}
 \input{9_Else/Mos_Algorithm.tex}
 \inputcodedesc{Hilbert Curve}{9_Else/HilbertCurve.cpp}%
 {Hilbert index of $(x,y)$ in $O(\log n)$, positive \texttt{int} $n=2^k$, $0\le x,y<n$. Use it to order Mo's queries instead of block sorting.}
 \inputcodeex{DynamicConvexTrick*}{9_Else/DynamicConvexTrick.cpp}%
-{Line container (CHT) with arbitrary insert order, amortised $O(\log n)$, keeps the \textbf{maximum}. \textbf{Integer coordinates only.} Nonempty hull; $-10^{18}<x\le10^{18}$; \texttt{ll} arithmetic must fit.}{examples/DynamicConvexTrick.cpp}
+{Line container (CHT) with arbitrary insert order, amortised $O(\log n)$, keeps the \textbf{maximum}. \textbf{Integer coordinates only.} Nonempty hull; $-10^{18}<x\le10^{18}$; \texttt{ll} arithmetic must fit.}{examples/DynamicConvexTrick.cpp}[{動態加入直線並在點 $x$ 查詢凸包最大函數值}]
+\inputcodeex{Slope Trick}{9_Else/Slope_Trick.cpp}%
+{壓縮暴力一維 DP 陣列 $dp[x]$（$x\in[-10^9,10^9]$）的凸函數工具：\textbf{(A) 轉移} $y\le x$/$y\ge x$/$x-y\in[\mathrm{lo},\mathrm{hi}]$ 換成 \texttt{prefix\_min}/\texttt{suffix\_min}/\texttt{slide\_min(lo,hi)}（樹合併用 \texttt{merge}）；\textbf{(B) 代價} $w|x-a|$、$w\max(0,a-x)$、$w\max(0,x-a)$ 換成 \texttt{add\_abs/below/above(a,w)}；答案 \texttt{min\_f} 或 \texttt{eval(x)}。無權或單側截斷帶權嚴格 $O(n\log n)$；大 $w$ 雙側震盪須改 Treap。}{examples/Slope_Trick.cpp}[{示範帶權非遞減、區間移動限制及樹上合併三種用法}]
 %\inputcode{cyclicLCS}{9_Else/cyclicLCS.cpp}
 \inputcodedesc{All LCS*}{9_Else/All_LCS.cpp}%
 {Returns every distinct longest common subsequence in lexicographic order. A zero-length LCS gives one empty string; output may be exponential. Uses the standard $O(|s||t|)$ DP plus memoised reconstruction.}
@@ -267,21 +293,21 @@
 %\subsection{Matroid Intersection}
 %\input{9_Else/Matroid.tex}
 \inputcodeex{AdaptiveSimpson*}{9_Else/AdaptiveSimpson.cpp}%
-{Adaptive Simpson integration with Richardson extrapolation. Use \texttt{eval2} to pre-split multi-peak integrands. Needs smooth deterministic $f$, attainable $\varepsilon>0$, and $k>0$.}{examples/AdaptiveSimpson.cpp}
+{Adaptive Simpson integration with Richardson extrapolation. Use \texttt{eval2} to pre-split multi-peak integrands. Needs smooth deterministic $f$, attainable $\varepsilon>0$, and $k>0$.}{examples/AdaptiveSimpson.cpp}[{建立積分器求 $\sin x$ 於 $[0,\pi]$ 定積分（精度 $10^{-10}$）}]
 \inputcodeex{Simulated Annealing}{9_Else/simulated_annealing.cpp}%
-{Generic minimising annealing routine: caller supplies a score and neighbour proposal, and receives the best state found. Score must be pure; proposal preserves its input; state supports copying.}{examples/simulated_annealing.cpp}
+{Generic minimising annealing routine: caller supplies a score and neighbour proposal, and receives the best state found. Score must be pure; proposal preserves its input; state supports copying.}{examples/simulated_annealing.cpp}[{傳入初始狀態、評分與鄰域轉移函式執行模擬退火極小化}]
 \inputcodedesc{Tree Hash*}{9_Else/tree_hash.cpp}%
 {Order-independent rooted tree hash in $O(n)$ through \texttt{rooted\_tree\_hash}; for unrooted trees hash at each centroid and take the minimum.}
 \inputcodeex{Binary Search On Fraction}{9_Else/BinarySearchOnFraction.cpp}%
-{Smallest fraction $p/q$, $0\le p,q\le N$, via Stern-Brocot descent with doubling; \texttt{frac\_bs(N, pred)}. Require $N\ge1$, increasing \texttt{pred}, true at $1/0$ (infinity); arithmetic fits \texttt{ll}.}{examples/BinarySearchOnFraction.cpp}
+{Smallest fraction $p/q$, $0\le p,q\le N$, via Stern-Brocot descent with doubling; \texttt{frac\_bs(N, pred)}. Require $N\ge1$, increasing \texttt{pred}, true at $1/0$ (infinity); arithmetic fits \texttt{ll}.}{examples/BinarySearchOnFraction.cpp}[{於分母分子 $\le 100$ 內二分搜滿足 $p/q\ge 2/3$ 的最小分數}]
 \inputcodeex{Min Plus Convolution*}{9_Else/min_plus_convolution.cpp}%
-{$c_k=\min_{i+j=k}(a_i+b_j)$ in $O((n+m)\log(n+m))$ by divide and conquer on monotone decisions. \textbf{Requires $a$ convex}, $b$ arbitrary; supports empty inputs and exact additive arithmetic whose sums are representable.}{examples/min_plus_convolution.cpp}
+{$c_k=\min_{i+j=k}(a_i+b_j)$ in $O((n+m)\log(n+m))$ by divide and conquer on monotone decisions. \textbf{Requires $a$ convex}, $b$ arbitrary; supports empty inputs and exact additive arithmetic whose sums are representable.}{examples/min_plus_convolution.cpp}[{對凸序列 $a$ 與任意序列 $b$ 計算 $(\min,+)$ 卷積}]
 \inputcodedesc{Bitset LCS}{9_Else/BitsetLCS.cpp}%
 {LCS via 64-bit subtract-and-borrow; \texttt{bitset\_lcs(a,b)}. Expected $O(m+(n+D)\lceil m/64\rceil)$, $D$: distinct values in $b$. C++20; $m$ fits \texttt{int}.}
 \inputcodeex{N Queens Problem}{9_Else/NQueens.cpp}%
-{Appends one solution's 1-based columns in $O(n)$ by cases on $n\bmod 6$ --- no search; $n\ge0$. \textbf{No solution for $n=2,3$}; appends nothing.}{examples/NQueens.cpp}
+{Appends one solution's 1-based columns in $O(n)$ by cases on $n\bmod 6$ --- no search; $n\ge0$. \textbf{No solution for $n=2,3$}; appends nothing.}{examples/NQueens.cpp}[{呼叫 \texttt{solve(column, 8)} 構造八皇后一組 1-base 合法解}]
 \inputcodeex{Digit DP}{9_Else/digit_dp.cpp}%
-{Memoized binary digit DP over \texttt{(pos,pre,lead,limit,cnt)}; as written \texttt{calc(x)} $=\prod_{v=1}^{x}\mathrm{popcount}(v)\bmod$ \texttt{mod}, \texttt{calc(0)=0}. Needs globals \texttt{s}, \texttt{dp[pos][pre][cnt]}, \texttt{mod}, macro \texttt{sz}; \texttt{int} is \texttt{long long}.}{examples/digit_dp.cpp}
+{Memoized binary digit DP over \texttt{(pos,pre,lead,limit,cnt)}; as written \texttt{calc(x)} $=\prod_{v=1}^{x}\mathrm{popcount}(v)\bmod$ \texttt{mod}, \texttt{calc(0)=0}. Needs globals \texttt{s}, \texttt{dp[pos][pre][cnt]}, \texttt{mod}, macro \texttt{sz}; \texttt{int} is \texttt{long long}.}{examples/digit_dp.cpp}[{以前綴相減 \texttt{calc(R)-calc(L-1)} 計算區間 $[L,R]$ 答案}]
 \inputcode{String Hashing}{5_String/Hashing.cpp}
 \section{Python}
 \subsection{Misc}
