@@ -163,6 +163,8 @@
 {All inverses $1..N$ in $O(N)$. Function-body snippet: supply \texttt{N}, \texttt{mod}, and \texttt{inv} first. \textbf{Requires prime \texttt{int mod} and $1\le N<\mathrm{mod}$.} For an arbitrary modulus or one inverse, use \texttt{ModArithmetic::inv}.}{examples/Mod_Inverse.cpp}[{設定 $N$ 與質數模後線性遞推求 $1..N$ 模反元素}]
 \inputcodedesc{Linear Sieve (Mu / Phi)}{6_Math/getMu.cpp}%
 {Linear sieve $O(n)$ for $\mu$ and primes \texttt{p} (1-base), with inline transitions for $\varphi$, \texttt{lpf}, $d$, $\sigma$; plus single-value \texttt{euler\_phi(x)} in $O(\sqrt x)$. Require $n\ge1$; zero \texttt{flg,tot} first.}
+\inputcodeex{Mobius Inversion}{6_Math/Mobius_Inversion.cpp}%
+{Ready-to-use Dirichlet transforms $O(L\log\log L)$ + quotient-block $\sum_{i\le N,j\le M} h(\gcd(i,j))$ in $O(\sqrt N+\sqrt M)$. 看到就會用：(1) 陣列互質對／$\sum h(\gcd)$：\texttt{to\_mult} 數倍數$\to$算 $f[d]=\binom{c[d]}{2}$$\to$\texttt{from\_mult} 還原恰好 $\gcd=d$；(2) 非空子序列 $\gcd=1$：改設 $f[d]=2^{c[d]}-1$；(3) 多組問 $\sum h(\gcd(i,j))$：直接 \texttt{build\_gcd(h)}＋\texttt{sum\_gcd(N,M,p)}（$\gcd=k$ 傳 $N/k,M/k$）。}{examples/Mobius_Inversion.cpp}[{免手推莫比烏斯反演：陣列互質對／子序列與任意 $\sum h(\gcd(i,j))$ 查詢}]
 \inputcodedesc{Gaussian integer gcd}{6_Math/Gaussian_gcd.cpp}%
 {GCD over $\mathbb{Z}[i]$; local \texttt{rnd} rounds the quotient to the nearest Gaussian integer. Requires $b\ne0$ and fitting \texttt{ll} arithmetic.}
 \inputcodedesc{GaussElimination}{6_Math/Gaussian_Eliminatin.cpp}%
