@@ -1,51 +1,13 @@
-struct pnt {
-    int x, y;
-    pnt(): x(0), y(0) {};
-    pnt(int xx, int yy): x(xx), y(yy) {};
-} p[maxn];
-
-pnt operator-(const pnt &a, const pnt &b) { return pnt(b.x - a.x, b.y - a.y); }
-int operator^(const pnt &a, const pnt &b) { return a.x * b.y - a.y * b.x; } //cross
-int operator*(const pnt &a, const pnt &b) { return (a - b).x * (a - b).x + (a - b).y * (a - b).y; } // distance
-int tb[maxn], tbz, rsd;
-
-int dist(int n1, int n2){
-    return p[n1] * p[n2];
-}
-int cross(int t1, int t2, int n1){
-    return (p[t2] - p[t1]) ^ (p[n1] - p[t1]);
-}
-bool cmpx(const pnt &a, const pnt &b) { return a.x == b.x ? a.y < b.y : a.x < b.x; }
-
-void RotatingCaliper() {
-    tbz = 0;
-    if (n <= 1) {
-        tbz = n;
-        rsd = 0;
-        return;
-    }
-    sort(p, p + n, cmpx);
-    for (int i = 0; i < n; ++i) {
-        while (tbz > 1 && cross(tb[tbz - 2], tb[tbz - 1], i) <= 0) --tbz;
-        tb[tbz++] = i;
-    }
-    rsd = tbz - 1;
-    for (int i = n - 2; i >= 0; --i) {
-        while (tbz > rsd + 1 && cross(tb[tbz - 2], tb[tbz - 1], i) <= 0) --tbz;
-        tb[tbz++] = i;
-    }
-    --tbz;
-    int lpr = 0, rpr = rsd;
-    // tb[lpr], tb[rpr]
-    while (lpr < rsd || rpr < tbz - 1) {
-        if (lpr < rsd && rpr < tbz - 1) {
-            pnt rvt = p[tb[rpr + 1]] - p[tb[rpr]];
-            pnt lvt = p[tb[lpr + 1]] - p[tb[lpr]];
-            if ((lvt ^ rvt) < 0) ++lpr;
-            else ++rpr;
-        }
-        else if (lpr == rsd) ++rpr;
-        else ++lpr;
-        // tb[lpr], tb[rpr]
-    }
-}
+void rotating_calipers(const vector<P> &h, auto &&f) {
+  int n = SZ(h); // CCW strictly convex hull, n >= 3
+  if (n < 3) return;
+  for (int i = 0, j = 1, r = 1, l = 0; i < n; ++i) {
+    P e = h[(i + 1) % n] - h[i];
+    while ((e ^ (h[(j + 1) % n] - h[j])) > 0)
+      j = (j + 1) % n;
+    while ((e * (h[(r + 1) % n] - h[r])) > 0)
+      r = (r + 1) % n;
+    if (i == 0) l = j;
+    while ((e * (h[(l + 1) % n] - h[l])) < 0)
+      l = (l + 1) % n;
+    f(i, j, r, l); } }

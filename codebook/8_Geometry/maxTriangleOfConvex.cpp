@@ -1,17 +1,13 @@
-double ConvexHullMaxTriangleArea(
-    Point p[], int res[], int chnum) {
-  double area = 0;
-  auto f = [&](int i, int j, int k) { return fabs(Cross(
-    p[res[j]] - p[res[i]], p[res[k]] - p[res[i]])); };
-  for (int i = 0; i + 2 < chnum; ++i)
-    for (int j = i + 1, k = i + 2; j + 1 < chnum; ++j) {
-      if (p[res[i]].x == p[res[j]].x &&
-          p[res[i]].y == p[res[j]].y) continue;
-      k = max(k, j + 1);
-      double cur = f(i, j, k), nxt;
-      while (k + 1 < chnum && (nxt=f(i, j, k + 1)) >= cur)
-        ++k, cur = nxt;
-      area = max(area, cur);
-    }
-  return area / 2;
-}
+pair<double, double> max_tri_quad(const vector<P> &h) {
+  int n = SZ(h); double tri = 0, quad = 0; // CCW hull
+  for (int i = 0; i + 2 < n; ++i) {
+    int p = i + 1, q = i + 2;
+    for (int j = i + 1; j + 1 < n; ++j) {
+      P e = h[j] - h[i];
+      if (q <= j) q = j + 1;
+      while (q + 1 < n && (e ^ (h[q + 1] - h[q])) > 0) ++q;
+      tri = max(tri, e ^ (h[q] - h[i]));
+      if (j == i + 1) continue;
+      while (p + 1 < j && ((h[p + 1] - h[p]) ^ e) > 0) ++p;
+      quad = max(quad, e ^ (h[q] - h[p])); } }
+  return {tri / 2, quad / 2}; }

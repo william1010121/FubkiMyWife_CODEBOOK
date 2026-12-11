@@ -14,4 +14,10 @@ struct Euler { // circuit iff front()==back()
       auto [v, id] = e[it[u]++];
       used[id] = 1, --D[u], ++D[v], st.pb(v); }
     if (ranges::min(D) < 0 || SZ(path) != m + 1) return {};
-    ranges::reverse(path); return path; } };
+    ranges::reverse(path); return path; }
+  vector<int> circuit() { // auto-pick start; {} if none
+    if (!n) return {}; int s = 0;
+    for (int i = 0; i < n; ++i) if (!G[i].empty()) s = i;
+    auto p = solve(s);
+    if (p.empty() || p[0] != p.back()) return {};
+    return p; } };

@@ -2,9 +2,17 @@
 using namespace std;
 
 namespace rotating_template {
-constexpr int maxn = 80;
-int n;
+const double eps = 1e-9;
+int sign(double x) { return fabs(x) < eps ? 0 : (x > 0 ? 1 : -1); }
+#define ALL(v) v.begin(), v.end()
+#define SZ(a) ((int)a.size())
+#define pb push_back
+#include "../../codebook/8_Geometry/_basic.cpp"
+#include "../../codebook/8_Geometry/convexHull.cpp"
 #include "../../codebook/8_Geometry/RotatingCaliper.cpp"
+#undef ALL
+#undef SZ
+#undef pb
 }  // namespace rotating_template
 
 namespace diameter_template {
@@ -22,6 +30,10 @@ static void require(bool condition, const string &message) {
     cerr << "FAIL " << message << '\n';
     exit(1);
   }
+}
+
+static bool close_val(double a, double b, double tol = 1e-9) {
+  return fabs(a - b) <= tol * max(1.0, max(fabs(a), fabs(b)));
 }
 
 using IPoint = pair<int, int>;
@@ -55,40 +67,104 @@ static vector<IPoint> brute_hull(vector<IPoint> points) {
   return hull;
 }
 
-static vector<IPoint> template_hull(const vector<IPoint> &points) {
-  using namespace rotating_template;
-  n = static_cast<int>(points.size());
-  for (int i = 0; i < n; ++i) p[i] = pnt(points[i].first, points[i].second);
-  RotatingCaliper();
-  vector<IPoint> result;
-  for (int i = 0; i < tbz; ++i) result.emplace_back(p[tb[i]].x, p[tb[i]].y);
-  return result;
+static void check_calipers_on_hull(const vector<rotating_template::P> &h,
+                                   const string &label) {
+  using rotating_template::P;
+  int n = static_cast<int>(h.size());
+  require(n >= 3, label + " requires n >= 3");
+
+  double brute_diam = 0, brute_wid = 1e18, brute_area = 1e18, brute_peri = 1e18;
+  for (int i = 0; i < n; ++i) {
+    for (int j = i + 1; j < n; ++j) {
+      brute_diam = max(brute_diam, (h[i] - h[j]).abs());
+    }
+    P a = h[i], b = h[(i + 1) % n], e = b - a;
+    double L = e.abs();
+    double max_h = 0, max_dot = -1e100, min_dot = 1e100;
+    for (int k = 0; k < n; ++k) {
+      max_h = max(max_h, (e ^ (h[k] - a)) / L);
+      double d = e * h[k];
+      max_dot = max(max_dot, d);
+      min_dot = min(min_dot, d);
+    }
+    double W = (max_dot - min_dot) / L;
+    brute_wid = min(brute_wid, max_h);
+    brute_area = min(brute_area, W * max_h);
+    brute_peri = min(brute_peri, 2.0 * (W + max_h));
+  }
+
+  double diam = 0, wid = 1e18, area = 1e18, peri = 1e18;
+  int calls = 0;
+  rotating_template::rotating_calipers(h, [&](int i, int j, int r, int l) {
+    ++calls;
+    P a = h[i], b = h[(i + 1) % n], e = b - a;
+    double L = e.abs(), H = (e ^ (h[j] - a)) / L;
+    double W = (e * (h[r] - h[l])) / L;
+    diam = max(diam, max((a - h[j]).abs(), (b - h[j]).abs()));
+    diam = max(diam, (h[r] - h[l]).abs());
+    wid = min(wid, H);
+    area = min(area, W * H);
+    peri = min(peri, 2.0 * (W + H));
+  });
+
+  require(calls == n, label + " call count");
+  require(close_val(diam, brute_diam), label + " diameter");
+  require(close_val(wid, brute_wid), label + " width");
+  require(close_val(area, brute_area), label + " area");
+  require(close_val(peri, brute_peri), label + " perimeter");
 }
 
-static void test_rotating_hull() {
-  vector<vector<IPoint>> fixed = {
-      {{0, 0}},
-      {{0, 0}, {3, 4}},
-      {{0, 0}, {0, 1}, {1, 0}, {1, 1}},
-      {{0, 0}, {1, 0}, {2, 0}, {2, 2}, {1, 1}, {0, 2}},
+static void test_rotating_calipers() {
+  using rotating_template::P;
+  using rotating_template::convex;
+
+  const double pi = acos(-1.0);
+  auto regular_ngon = [&](int m, double rot) {
+    vector<P> pts;
+    for (int i = 0; i < m; ++i) {
+      double ang = rot + 2.0 * pi * i / m;
+      pts.push_back({10.0 * cos(ang), 10.0 * sin(ang)});
+    }
+    return pts;
   };
-  for (const auto &points : fixed) {
-    const auto want = brute_hull(points);
-    require(template_hull(points) == want, "rotating hull fixed case");
-    require(template_hull(points) == want, "rotating hull repeated call");
+
+  vector<pair<string, vector<P>>> fixed = {
+      {"right triangle", {{0, 0}, {3, 0}, {0, 4}}},
+      {"sharp needle triangle", {{0, 0}, {100, 0}, {1, 1}}},
+      {"obtuse triangle", {{0, 0}, {1, 0}, {-10, 1}}},
+      {"axis-aligned rectangle", {{0, 0}, {5, 0}, {5, 2}, {0, 2}}},
+      {"rotated square", {P{0, 0}.rot(0.7), P{4, 0}.rot(0.7), P{4, 4}.rot(0.7), P{0, 4}.rot(0.7)}},
+      {"parallelogram", {{0, 0}, {6, 0}, {8, 3}, {2, 3}}},
+      {"regular 7-gon", regular_ngon(7, 0.31)},
+      {"regular 8-gon", regular_ngon(8, 0.19)},
+  };
+  for (const auto &[name, pts] : fixed) {
+    auto h = convex(pts);
+    check_calipers_on_hull(h, name);
   }
 
   mt19937 rng(712367);
-  for (int test = 0; test < 3000; ++test) {
-    set<IPoint> unique_points;
-    int count = 1 + rng() % 30;
-    while (static_cast<int>(unique_points.size()) < count) {
-      unique_points.emplace(static_cast<int>(rng() % 21) - 10,
-                            static_cast<int>(rng() % 21) - 10);
+  for (int test = 0; test < 2000; ++test) {
+    int n_pts = 3 + rng() % 33;  // 3 <= n <= 35
+    vector<P> pts;
+    if (test % 2 == 0) {
+      set<IPoint> uniq;
+      while (static_cast<int>(uniq.size()) < n_pts + 10 && uniq.size() < 40) {
+        uniq.emplace(static_cast<int>(rng() % 41) - 20,
+                     static_cast<int>(rng() % 41) - 20);
+      }
+      for (auto [x, y] : uniq) pts.push_back({static_cast<double>(x), static_cast<double>(y)});
+    } else {
+      double angle = (rng() % 10000) * (2.0 * pi / 10000.0);
+      for (int i = 0; i < n_pts; ++i) {
+        double a = (rng() % 100000) * (2.0 * pi / 100000.0);
+        double rad = 5.0 + (rng() % 1000) * 0.01;
+        pts.push_back(P{rad * cos(a), rad * sin(a)}.rot(angle));
+      }
     }
-    vector<IPoint> points(unique_points.begin(), unique_points.end());
-    shuffle(points.begin(), points.end(), rng);
-    require(template_hull(points) == brute_hull(points), "rotating hull random");
+    auto h = convex(pts);
+    if (h.size() < 3) continue;
+    check_calipers_on_hull(h, "random hull #" + to_string(test));
   }
 }
 
@@ -132,7 +208,7 @@ static void test_diameter() {
 }
 
 int main() {
-  test_rotating_hull();
+  test_rotating_calipers();
   test_diameter();
   cout << "geometry calipers PASS\n";
 }

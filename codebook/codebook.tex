@@ -169,14 +169,17 @@ stringstyle=\itshape\color{Green4},
 % NOTE: \subsection[#1] keeps the ToC entry free of the description.
 \newcommand{\inputcodedesc}[3]{
     \subsection[#1]{#1 \footnotesize{[\texttt{\captureshell{g++ -E #2 | sed '/^\#.*$/d' | tr -d '[:space:]' | md5sum | cut -c-6}}]}}%
-    {\footnotesize #3\par}\vspace{-0.8em}%
+    \if\relax\detokenize{#3}\relax\else{\footnotesize #3\par}\vspace{-0.8em}\fi%
     \lstinputlisting{#2}
 }
-% #1 title, #2 code path, #3 description, #4 example snippet path
+% #1 title, #2 code path, #3 description, #4 example snippet path, #5 optional usage caption
 % Keep the example at the same size as every other listing.
-\newcommand{\inputcodeex}[4]{
+\NewDocumentCommand{\inputcodeex}{ m m m m o }{%
     \inputcodedesc{#1}{#2}{#3}%
-    \vspace{-0.8em}%
+    \IfValueTF{#5}{%
+        \vspace{-0.45em}%
+        {\scriptsize\noindent\textbf{Usage：}#5\par}\vspace{1.5pt}%
+    }{\vspace{-0.8em}}%
     \lstinputlisting[basicstyle=\footnotesize\ttfamily,aboveskip=0pt,belowskip=0pt]{#4}%
 }
 

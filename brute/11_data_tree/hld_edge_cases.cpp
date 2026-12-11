@@ -1,221 +1,189 @@
-#include <bits/stdc++.h>
-using namespace std;
-#define N 256
-#define pb push_back
-#include "../../codebook/3_Data_Structure/Dynamic_2D_Segment_Tree.cpp"
+#include "../../codebook/1_Basic/Default_code.cpp"
+#include "../../codebook/3_Data_Structure/ZKW_SegTree.cpp"
 #include "../../codebook/3_Data_Structure/Heavy_light_Decomposition.cpp"
 
 namespace {
+struct Edge { int u, v; ll w; };
 
-struct Edge {
-  int u, v;
-};
-
-[[noreturn]] void mismatch(const string &name, int u, int v, long long got,
-                           long long want) {
-  cerr << "hld mismatch case=" << name << " u=" << u << " v=" << v
-       << " got=" << got << " want=" << want << '\n';
-  exit(1);
+vector<int> naive_path(int n, const vector<vector<int>> &adj, int s, int t) {
+  vector<int> par(n, -1), q = {s};
+  par[s] = s;
+  for (int i = 0; i < SZ(q); ++i) {
+    int u = q[i];
+    for (int v : adj[u])
+      if (par[v] == -1) par[v] = u, q.pb(v);
+  }
+  vector<int> p;
+  for (int cur = t; ; cur = par[cur]) {
+    p.pb(cur);
+    if (cur == s) break;
+  }
+  reverse(ALL(p));
+  return p;
 }
 
-void check(const string &name, Heavy_light_Decomposition &h,
-           const vector<Edge> &edges, const vector<int> &values) {
-  int n = static_cast<int>(values.size()) - 1;
-  vector<int> positions;
-  for (int u = 1; u <= n; ++u) {
-    positions.push_back(h.pl[u]);
-    assert(h.seg.query(h.pl[u], h.pl[u] + 1) == values[u]);
-    int weight = 1;
-    for (int v : h.G[u]) if (v != h.pa[u]) {
-      weight += h.w[v];
-      assert(h.mxson[u] && h.w[h.mxson[u]] >= h.w[v]);
-    }
-    assert(h.w[u] == weight);
-    if (h.mxson[u]) {
-      assert(h.pa[h.mxson[u]] == u);
-      assert(h.pl[h.mxson[u]] == h.pl[u] + 1);
-      assert(h.ulink[h.mxson[u]] == h.ulink[u]);
+void check_tree(int n, const vector<Edge> &edges, const vector<ll> &vval,
+                int root, mt19937_64 &rng) {
+  HLD hld(n);
+  vector<vector<int>> adj(n);
+  for (auto [u, v, w] : edges) {
+    hld.add_edge(u, v);
+    adj[u].pb(v);
+    adj[v].pb(u);
+  }
+  hld.build(root);
+  if (n == 0) return;
+
+  // Verify DFS order invariants and subtree intervals
+  vector<int> seen(n, 0);
+  for (int i = 0; i < n; ++i) {
+    int u = hld.rev[i];
+    assert(hld.in[u] == i);
+    assert(0 <= hld.in[u] && hld.in[u] < hld.out[u] && hld.out[u] <= n);
+    seen[u]++;
+  }
+  for (int u = 0; u < n; ++u) assert(seen[u] == 1);
+
+  vector<ll> base_v(n), base_e(n, 0), ew_node(n, 0);
+  for (int u = 0; u < n; ++u) base_v[hld.in[u]] = vval[u];
+  for (auto [u, v, w] : edges) {
+    int c = hld.dep[u] > hld.dep[v] ? u : v;
+    ew_node[c] = w;
+    base_e[hld.in[c]] = w;
+  }
+  ZKW seg_v(base_v), seg_e(base_e);
+
+  // Pairwise LCA, vertex path, edge path, and directed path order
+  if (n <= 25) {
+    for (int u = 0; u < n; ++u) {
+      for (int v = 0; v < n; ++v) {
+        auto p = naive_path(n, adj, u, v);
+        int want_lca = p[0];
+        for (int x : p)
+          if (hld.dep[x] < hld.dep[want_lca]) want_lca = x;
+        assert(hld.lca(u, v) == want_lca);
+
+        // Vertex sum
+        ll want_v = 0, got_v = 0;
+        for (int x : p) want_v += vval[x];
+        hld.path(u, v, false, [&](int l, int r) { got_v += seg_v.qry(l, r); });
+        assert(got_v == want_v);
+
+        // Edge sum
+        ll want_e = 0, got_e = 0;
+        for (int x : p)
+          if (x != want_lca) want_e += ew_node[x];
+        hld.path(u, v, true, [&](int l, int r) { got_e += seg_e.qry(l, r); });
+        assert(got_e == want_e);
+
+        // Non-commutative directed vertex path
+        vector<int> got_seq;
+        hld.path_dir(u, v, false, [&](int l, int r, bool up) {
+          if (up) {
+            for (int pos = r - 1; pos >= l; --pos) got_seq.pb(hld.rev[pos]);
+          } else {
+            for (int pos = l; pos < r; ++pos) got_seq.pb(hld.rev[pos]);
+          }
+        });
+        assert(got_seq == p);
+
+        // Non-commutative directed edge path
+        vector<int> want_eseq, got_eseq;
+        int lca_idx = int(find(ALL(p), want_lca) - p.begin());
+        for (int i = 0; i < lca_idx; ++i) want_eseq.pb(p[i]);
+        for (int i = lca_idx + 1; i < SZ(p); ++i) want_eseq.pb(p[i]);
+        hld.path_dir(u, v, true, [&](int l, int r, bool up) {
+          if (up) {
+            for (int pos = r - 1; pos >= l; --pos) got_eseq.pb(hld.rev[pos]);
+          } else {
+            for (int pos = l; pos < r; ++pos) got_eseq.pb(hld.rev[pos]);
+          }
+        });
+        assert(got_eseq == want_eseq);
+      }
     }
   }
-  sort(positions.begin(), positions.end());
-  for (int p = 0; p < n; ++p) assert(positions[p] == p);
-  vector<vector<int>> g(n + 1);
-  for (auto e : edges)
-    g[e.u].push_back(e.v), g[e.v].push_back(e.u);
 
-  // For each source, a tree DFS gives the exact sum on every source-target
-  // path without relying on any LCA/HLD logic.
-  vector<vector<long long>> want(n + 1, vector<long long>(n + 1));
-  for (int s = 1; s <= n; ++s) {
-    vector<int> parent(n + 1, -1), st = {s};
-    parent[s] = 0;
-    want[s][s] = values[s];
-    while (!st.empty()) {
-      int u = st.back();
-      st.pop_back();
-      for (int v : g[u])
-        if (v != parent[u])
-          parent[v] = u, want[s][v] = want[s][u] + values[v], st.push_back(v);
-    }
+  // Subtree vertex & edge queries + range updates
+  vector<ll> cur_v = vval;
+  for (int step = 0; step < 15; ++step) {
+    int u = int(rng() % n);
+    ll delta = ll(rng() % 41) - 20;
+    auto [sl, sr] = hld.subtree(u, false);
+    seg_v.add(sl, sr, delta);
+    // Update cur_v in subtree of u
+    vector<int> sub_nodes;
+    auto dfs_sub = [&](auto &&self, int x) -> void {
+      sub_nodes.pb(x);
+      for (int y : hld.g[x]) self(self, y);
+    };
+    dfs_sub(dfs_sub, u);
+    for (int x : sub_nodes) cur_v[x] += delta;
+
+    ll got_sub_v = seg_v.qry(sl, sr), want_sub_v = 0;
+    for (int x : sub_nodes) want_sub_v += cur_v[x];
+    assert(got_sub_v == want_sub_v);
+
+    auto [el, er] = hld.subtree(u, true);
+    ll got_sub_e = seg_e.qry(el, er), want_sub_e = 0;
+    for (int x : sub_nodes)
+      if (x != u) want_sub_e += ew_node[x];
+    assert(got_sub_e == want_sub_e);
+
+    int q1 = int(rng() % n), q2 = int(rng() % n);
+    auto p = naive_path(n, adj, q1, q2);
+    ll want_pv = 0, got_pv = 0;
+    for (int x : p) want_pv += cur_v[x];
+    hld.path(q1, q2, false, [&](int l, int r) { got_pv += seg_v.qry(l, r); });
+    assert(got_pv == want_pv);
   }
-
-  for (int u = 1; u <= n; ++u)
-    for (int v = 1; v <= n; ++v) {
-      int got = h.query(u, v);
-      if (got != want[u][v]) mismatch(name, u, v, got, want[u][v]);
-    }
 }
-
-void run_case(const string &name, int n, const vector<Edge> &edges,
-              const vector<int> &values) {
-  Heavy_light_Decomposition h;
-  auto rebuild = [&](const vector<int> &vals) {
-    h.init(n);
-    for (int u = 1; u <= n; ++u) h.val[u] = vals[u];
-    for (auto e : edges) h.add_edge(e.u, e.v);
-    h.build();
-  };
-
-  rebuild(values);
-  check(name, h, edges, values);
-  for (int u = 1; u <= n; ++u)
-    if (h.query(u, u) != values[u]) mismatch(name, u, u, h.query(u, u), values[u]);
-
-  // Flattened interval updates, independent of the chain layout.
-  vector<int> live = values;
-  for (int q = 0; q < 5; ++q) {
-    int l = q * n / 5, r = n - l, delta = q - 2;
-    if (l > r) swap(l, r);
-    h.seg.update(l, r, delta);
-    for (int u = 1; u <= n; ++u)
-      if (l <= h.pl[u] && h.pl[u] < r) live[u] += delta;
-    check(name + ":seg-update", h, edges, live);
-  }
-
-  // Reusing the same object catches stale graph/son/segment-tree state.
-  vector<int> changed = values;
-  for (int u = 1; u <= n; ++u) changed[u] = -values[u] + (u % 5) - 2;
-  rebuild(changed);
-  check(name + ":reinit", h, edges, changed);
-}
-
-vector<Edge> chain(int n) {
-  vector<Edge> e;
-  for (int v = 2; v <= n; ++v) e.push_back({v - 1, v});
-  return e;
-}
-
-vector<Edge> star(int n) {
-  vector<Edge> e;
-  for (int v = 2; v <= n; ++v) e.push_back({1, v});
-  return e;
-}
-
-vector<int> values(int n, int mode) {
-  vector<int> v(n + 1);
-  for (int u = 1; u <= n; ++u) {
-    if (mode == 0) v[u] = 0;
-    else if (mode == 1) v[u] = (u & 1) ? 1000 : -1000;
-    else if (mode == 2) v[u] = (u % 4 == 0) ? 17 : -3;
-    else v[u] = (u * 7919) % 2000001 - 1000000;
-  }
-  return v;
-}
-
-}  // namespace
+} // namespace
 
 int main() {
-  {
-    // Nonzero descendants must survive a cancelling parent sum.
-    Heavy_light_Decomposition h;
-    h.init(3), h.add_edge(1, 2), h.add_edge(1, 3);
-    vector<int> v = {0, 0, INT_MIN, INT_MAX};
-    for (int u = 1; u <= 3; ++u) h.val[u] = v[u];
-    h.build();
-    check("extreme-cancellation", h, {{1, 2}, {1, 3}}, v);
-    h.seg.update(h.pl[2], h.pl[2] + 1, INT_MAX);
-    h.seg.update(h.pl[3], h.pl[3] + 1, -INT_MAX);
-    check("extreme-cancelled", h, {{1, 2}, {1, 3}}, {0, 0, -1, 0});
-    v = {0, 0, -INT_MAX, INT_MAX};
-    for (int u = 1; u <= 3; ++u) h.val[u] = v[u];
-    h.build();
-    assert(h.seg.root && h.seg.root->sum == 0);
-    check("extreme-zero-subtree", h, {{1, 2}, {1, 3}}, v);
-  }
-  {
-    // Direct calls to the original public helpers still populate Seg.
-    Heavy_light_Decomposition h;
-    h.init(7);
-    auto e = star(7);
-    auto v = values(7, 1);
-    for (auto edge : e) h.add_edge(edge.u, edge.v);
-    for (int u = 1; u <= 7; ++u) h.val[u] = v[u];
-    h.t = 0, h.seg = Seg(7), h.dfs(1, 1, 1), h.cut(1, 1);
-    check("direct-cut", h, e, v);
-  }
-  {
-    Heavy_light_Decomposition h;
-    h.init(1), h.val[1] = INT_MIN, h.build();
-    assert(h.query(1, 1) == INT_MIN);
-    h.seg.update(0, 1, INT_MAX);
-    assert(h.query(1, 1) == -1);
-    h.seg.update(0, 1, 1);
-    assert(h.query(1, 1) == 0);
-    // Same object, changing sizes/topologies, with each value initialized.
-    for (int n : {N - 1, 1, 7, N - 1, 2}) {
-      h.init(n);
-      auto e = n == 7 ? star(n) : chain(n);
-      auto v = values(n, 1);
-      for (auto edge : e) h.add_edge(edge.u, edge.v);
-      for (int u = 1; u <= n; ++u) h.val[u] = v[u];
-      h.build();
-      check("resize-reuse", h, e, v);
-    }
-  }
-  run_case("singleton", 1, {}, values(1, 0));
-  run_case("two-vertex", 2, {{1, 2}}, values(2, 1));
-  run_case("chain-zero", 127, chain(127), values(127, 0));
-  run_case("chain-alternating", 127, chain(127), values(127, 1));
-  run_case("star-duplicate", 127, star(127), values(127, 2));
+  mt19937_64 rng(2026121106);
+  // n = 0, 1, 2
+  check_tree(0, {}, {}, 0, rng);
+  check_tree(1, {}, {42}, 0, rng);
+  check_tree(2, {{0, 1, 7}}, {10, -3}, 0, rng);
+  check_tree(2, {{0, 1, 7}}, {10, -3}, 1, rng);
 
-  // Every labeled tree through n=6; ties and root labels vary freely.
+  // All labeled trees n = 2..6 via Prufer codes
   for (int n = 2; n <= 6; ++n) {
     int count = 1;
     for (int i = 0; i < n - 2; ++i) count *= n;
     for (int code = 0; code < count; ++code) {
       int digits = code;
-      vector<int> sequence(n - 2), degree(n + 1, 1);
-      for (int &u : sequence) u = 1 + digits % n, digits /= n;
-      for (int u : sequence) ++degree[u];
-      vector<Edge> e;
-      for (int u : sequence) {
-        int leaf = 1;
-        while (degree[leaf] != 1) ++leaf;
-        e.push_back({leaf, u});
-        --degree[leaf], --degree[u];
+      vector<int> seq(n - 2), deg(n, 1);
+      for (int &u : seq) u = digits % n, digits /= n, ++deg[u];
+      vector<Edge> edges;
+      for (int u : seq) {
+        int leaf = 0;
+        while (deg[leaf] != 1) ++leaf;
+        edges.pb({leaf, u, (leaf * 3 + u + code) % 19 - 9});
+        --deg[leaf], --deg[u];
       }
       vector<int> ends;
-      for (int u = 1; u <= n; ++u)
-        if (degree[u] == 1) ends.push_back(u);
-      e.push_back({ends[0], ends[1]});
-      if (code & 1) reverse(e.begin(), e.end());
-      vector<int> v(n + 1);
-      for (int u = 1; u <= n; ++u)
-        v[u] = ((u + code) % 3 - 1) * (INT_MAX / 12);
-      run_case("all-labeled-" + to_string(n) + "-" +
-               to_string(code), n, e, v);
+      for (int u = 0; u < n; ++u)
+        if (deg[u] == 1) ends.pb(u);
+      edges.pb({ends[0], ends[1], code % 11 - 5});
+      vector<ll> vval(n);
+      for (int u = 0; u < n; ++u) vval[u] = ((u + code) % 5 - 2) * 100LL;
+      check_tree(n, edges, vval, code % n, rng);
     }
   }
 
-  mt19937 rng(0x11A1D);
-  for (int tc = 0; tc < 180; ++tc) {
-    int n = 2 + rng() % 78;
-    vector<Edge> e;
-    for (int u = 2; u <= n; ++u)
-      e.push_back({1 + static_cast<int>(rng() % (u - 1)), u});
-    vector<int> v(n + 1);
-    for (int u = 1; u <= n; ++u) v[u] = (int)(rng() % 2001) - 1000;
-    run_case("random-" + to_string(tc), n, e, v);
+  // Random larger trees, chains, stars
+  for (int tc = 0; tc < 80; ++tc) {
+    int n = 10 + int(rng() % 70);
+    vector<Edge> edges;
+    for (int i = 1; i < n; ++i) {
+      int p = (tc % 3 == 0) ? i - 1 : (tc % 3 == 1 ? 0 : int(rng() % i));
+      edges.pb({p, i, ll(rng() % 2001) - 1000});
+    }
+    vector<ll> vval(n);
+    for (ll &x : vval) x = ll(rng() % 2001) - 1000;
+    check_tree(n, edges, vval, int(rng() % n), rng);
   }
-  cout << "hld edge cases: PASS\n";
+  cout << "PASS HLD: 0-base vertex/edge path, path_dir, lca, subtree\n";
 }
