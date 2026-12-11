@@ -164,7 +164,7 @@
 \inputcodedesc{Linear Sieve (Mu / Phi)}{6_Math/getMu.cpp}%
 {Linear sieve $O(n)$ for $\mu$ and primes \texttt{p} (1-base), with inline transitions for $\varphi$, \texttt{lpf}, $d$, $\sigma$; plus single-value \texttt{euler\_phi(x)} in $O(\sqrt x)$. Require $n\ge1$; zero \texttt{flg,tot} first.}
 \inputcodeex{Mobius Inversion}{6_Math/Mobius_Inversion.cpp}%
-{Ready-to-use Dirichlet transforms $O(L\log\log L)$ + quotient-block $\sum_{i\le N,j\le M} h(\gcd(i,j))$ in $O(\sqrt N+\sqrt M)$. 看到就會用：(1) 陣列互質對／$\sum h(\gcd)$：\texttt{to\_mult} 數倍數$\to$算 $f[d]=\binom{c[d]}{2}$$\to$\texttt{from\_mult} 還原恰好 $\gcd=d$；(2) 非空子序列 $\gcd=1$：改設 $f[d]=2^{c[d]}-1$；(3) 多組問 $\sum h(\gcd(i,j))$：直接 \texttt{build\_gcd(h)}＋\texttt{sum\_gcd(N,M,p)}（$\gcd=k$ 傳 $N/k,M/k$）。}{examples/Mobius_Inversion.cpp}[{免手推莫比烏斯反演：陣列互質對／子序列與任意 $\sum h(\gcd(i,j))$ 查詢}]
+{Ready-to-use Dirichlet transforms $O(L\log\log L)$ + quotient-block $\sum_{i\le N,j\le M} h(\gcd(i,j))$ in $O(\sqrt N+\sqrt M)$. 看到就會用：(1) 陣列互質對／$\sum h(\gcd)$：\texttt{to\_mult} 數倍數$\to f[d]=\binom{c[d]}{2}\to$\texttt{from\_mult} 還原恰好 $\gcd=d$；(2) 非空子序列 $\gcd=1$：$f[d]=2^{c[d]}-1$；(3) 多組問 $\sum h(\gcd(i,j))$：\texttt{build\_gcd(h)}＋\texttt{sum\_gcd(N,M,p)}（$\gcd=k$ 傳 $N/k,M/k$，矩形 $[l_1,r_1]\times[l_2,r_2]$ 用四項容斥）；(4) \texttt{to\_div} 數因數／生 $\tau,\sigma$，\texttt{from\_div} 還原 $\varphi$ 與最小週期長 $n$ 字串數（$f[i]=K^i$）。}{examples/Mobius_Inversion.cpp}[{免手推莫比烏斯反演：倍數／因數變換、矩形 $\gcd$ 查詢與最小週期}]
 \inputcodedesc{Gaussian integer gcd}{6_Math/Gaussian_gcd.cpp}%
 {GCD over $\mathbb{Z}[i]$; local \texttt{rnd} rounds the quotient to the nearest Gaussian integer. Requires $b\ne0$ and fitting \texttt{ll} arithmetic.}
 \inputcodedesc{GaussElimination}{6_Math/Gaussian_Eliminatin.cpp}%
@@ -257,7 +257,11 @@
 \inputcodedesc{Minimun Distance of 2 Polygons}{8_Geometry/minDistOfTwoConvex.cpp}%
 {Minimum distance of nonempty convex polygons in cyclic CW/CCW order, $O(n+m)$ time/space via Minkowski difference. Returns 0 for overlap or touching; point/segment and repeated/collinear boundary vertices supported.}
 \inputcodeex{2D Convex Hull}{8_Geometry/convexHull.cpp}%
-{Monotone chain in $O(n\log n)$ (collinear points dropped), plus \texttt{CH} for $O(\log n)$ extreme-point, line-intersection, containment and tangent queries. \texttt{CH} needs a strictly convex CCW hull, at least 3 vertices.}{examples/convexHull.cpp}[{建構逆時針凸包並建立 \texttt{CH} 結構查詢點是否在內部}]
+{Monotone chain in $O(n\log n)$, returning a CCW strictly convex hull (collinear and duplicate points dropped). Also provides \texttt{operator<}, \texttt{operator>}, and \texttt{crx} used by \texttt{CH}.}{examples/convexHull.cpp}[{建構逆時針嚴格凸包（移除共線點）}]
+\inputcodeex{Convex Hull Queries (CH)}{8_Geometry/ConvexHullQuery.cpp}%
+{Requires \texttt{2D Convex Hull}. \texttt{CH} answers $O(\log n)$ extreme-point (\texttt{findFarest}), line-intersection (\texttt{getLineIntersect}), containment (\texttt{contain}), and tangent (\texttt{get\_tangent}) queries on a strictly convex CCW hull with $\ge 3$ vertices.}{examples/ConvexHullQuery.cpp}[{以 \texttt{CH} 在 $O(\log n)$ 查詢點在凸包內、極值點、直線交點與切線}]
+\inputcodeex{Rotating Calipers}{8_Geometry/RotatingCaliper.cpp}%
+{4-pointer rotating calipers in $O(n)$ on a CCW strictly convex hull ($n\ge 3$). For each edge $i\to(i+1)\%n$, calls \texttt{f(i, j, r, l)} with top \texttt{j} (max height), rightmost \texttt{r} (max dot), and leftmost \texttt{l} (min dot).}{examples/RotatingCaliper.cpp}[{四指標旋轉卡尺一次求直徑、最小寬度、最小面積與最小周長外接矩形}]
 \inputcodedesc{3D Convex Hull}{8_Geometry/convex3D.cpp}%
 {Incremental 3D hull in $O(n^2)$; \texttt{faces()} counts coplanar face groups in $O(m)$. \textbf{Input must not contain duplicate points.} Set $0\le n\le1010$, $m=0$; input is permuted.}
 \inputcodeex{Minimum Enclosing Circle}{8_Geometry/MinimumEnclosingCircle.cpp}%

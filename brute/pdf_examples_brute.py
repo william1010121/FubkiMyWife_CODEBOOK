@@ -100,6 +100,8 @@ PREREQUISITES = {
     "8_Geometry/MinimumEnclosingCircle.cpp": ["8_Geometry/_basic.cpp"],
     "8_Geometry/ClosestPair.cpp": ["8_Geometry/_basic.cpp"],
     "8_Geometry/convexHull.cpp": ["8_Geometry/_basic.cpp"],
+    "8_Geometry/ConvexHullQuery.cpp": ["8_Geometry/_basic.cpp", "8_Geometry/convexHull.cpp"],
+    "8_Geometry/RotatingCaliper.cpp": ["8_Geometry/_basic.cpp", "8_Geometry/convexHull.cpp"],
     "8_Geometry/halfPlaneIntersect.cpp": ["8_Geometry/_basic.cpp"],
 }
 
@@ -339,8 +341,8 @@ def main() -> int:
         print("pdf examples: internal structure-check self-test failed")
         return 1
     pairs = active_pairs()
-    if len(pairs) != 95:
-        print(f"pdf examples: expected 95 active inputcodeex entries, got {len(pairs)}")
+    if len(pairs) != 97:
+        print(f"pdf examples: expected 97 active inputcodeex entries, got {len(pairs)}")
         return 1
     examples = [example for _, example in pairs]
     duplicate = sorted(path for path, count in Counter(examples).items() if count != 1)

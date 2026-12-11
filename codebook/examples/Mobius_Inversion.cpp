@@ -12,3 +12,9 @@ ll cop = mb.sum_gcd(N, M, p1);       // gcd(i,j) == 1
 ll eqk = mb.sum_gcd(N/k, M/k, p1);   // gcd(i,j) == k
 auto p2 = mb.build_gcd<ll>([](int g) { return g; });
 ll gsum = mb.sum_gcd(N, M, p2);      // sum gcd(i,j)
+// 4) 2D rect [l1,r1]x[l2,r2]: 4-term inclusion-exclusion
+ll rsum = mb.sum_gcd(r1, r2, p2) - mb.sum_gcd(l1-1, r2, p2)
+  - mb.sum_gcd(r1, l2-1, p2) + mb.sum_gcd(l1-1, l2-1, p2);
+// 5) to_div: #divisors of x in a; from_div: min-period
+vector<ll> prm = pwK; // pwK[i] = K^i (1..M)
+mb.from_div(prm);     // prm[n] = #len-n primitive strs

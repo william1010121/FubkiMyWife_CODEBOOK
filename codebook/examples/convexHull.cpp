@@ -1,2 +1,2 @@
 vector<P> hull = convex(points); // CCW, drops collinear
-CH ch(hull); bool inside = ch.contain(q); // SZ(hull)>=3
+// returns CCW hull; drops collinear & duplicate points

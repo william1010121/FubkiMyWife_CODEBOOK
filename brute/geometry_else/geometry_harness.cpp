@@ -15,6 +15,7 @@ double sq(double x) { return x * x; }
 #define SZ(a) ((int)a.size())
 #define pb push_back
 #include "../../codebook/8_Geometry/convexHull.cpp"
+#include "../../codebook/8_Geometry/ConvexHullQuery.cpp"
 #undef pb
 #include "../../codebook/8_Geometry/PointInConvex.cpp"
 #include "../../codebook/8_Geometry/halfPlaneIntersect.cpp"
@@ -62,6 +63,80 @@ int main(){
   for(int tc=0;tc<200;tc++){
     vector<P>a;for(int i=0;i<12;i++)a.push_back({(int)(rng()%17)-8,(int)(rng()%17)-8});
     auto x=convex(a),y=brute_hull(a); req(x.size()==y.size(),"convexHull size");
+    if (x.size() >= 3) {
+      CH ch(x);
+      int m = (int)x.size();
+      vector<IPoint> ip(m);
+      for (int i = 0; i < m; ++i) ip[i] = {(long long)llround(x[i].x), (long long)llround(x[i].y)};
+      for (int qi = 0; qi < 40; ++qi) {
+        int qx = (int)(rng()%21)-10, qy = (int)(rng()%21)-10;
+        P q{(double)qx, (double)qy};
+        bool want_in = pointInConvex(ip, {qx, qy}) > 0;
+        req(ch.contain(q) == want_in, "CH.contain integer oracle");
+        int tl = -1, tr = -1;
+        bool ok = ch.get_tangent(q, tl, tr);
+        req(ok == !want_in, "CH.get_tangent inside/outside");
+        if (ok) {
+          req(0 <= tl && tl < m && 0 <= tr && tr < m, "CH.get_tangent range");
+          for (int k = 0; k < m; ++k) {
+            req(crx(q, ch.p[tl], ch.p[k]) <= 1e-7, "CH.get_tangent left");
+            req(crx(q, ch.p[tr], ch.p[k]) >= -1e-7, "CH.get_tangent right");
+          }
+        }
+      }
+      P cen{0, 0};
+      for (auto pt : x) cen = cen + pt;
+      cen = cen / m;
+      req(ch.contain(cen), "CH.contain centroid");
+      for (int i = 0; i < m; ++i)
+        req(ch.contain((x[i] + x[(i + 1) % m]) * 0.5), "CH.contain edge midpoint");
+      for (int di = 0; di < 20; ++di) {
+        P dir{(double)((int)(rng()%19)-9), (double)((int)(rng()%19)-9)};
+        if (dir.x == 0 && dir.y == 0) dir = {1, 0};
+        int far = ch.findFarest(dir);
+        req(0 <= far && far < m, "CH.findFarest range");
+        double want_dot = -1e100;
+        for (int k = 0; k < m; ++k) want_dot = max(want_dot, ch.p[k] * dir);
+        req(close(ch.p[far] * dir, want_dot), "CH.findFarest oracle");
+      }
+      for (int li = 0; li < 20; ++li) {
+        P la{(double)((int)(rng()%17)-8), (double)((int)(rng()%17)-8)};
+        P lb{(double)((int)(rng()%17)-8), (double)((int)(rng()%17)-8)};
+        if (same(la.x, lb.x) && same(la.y, lb.y)) continue;
+        double mn = 1e100, mx = -1e100;
+        for (int k = 0; k < m; ++k) {
+          double v = crx(la, lb, ch.p[k]);
+          mn = min(mn, v); mx = max(mx, v);
+        }
+        if (mn > 1e-6 || mx < -1e-6) {
+          req(ch.getLineIntersect(la, lb).empty(), "CH.getLineIntersect disjoint");
+        } else if (mn < -1e-6 && mx > 1e-6) {
+          auto seg = ch.getLineIntersect(la, lb);
+          req(seg.size() == 2, "CH.getLineIntersect two pts");
+          vector<P> brute_pts;
+          for (int k = 0; k < m; ++k) {
+            P u = ch.p[k], v = ch.p[(k + 1) % m];
+            double s1 = crx(la, lb, u), s2 = crx(la, lb, v);
+            if ((s1 <= 1e-9 && s2 >= -1e-9) || (s1 >= -1e-9 && s2 <= 1e-9)) {
+              if (fabs(s1 - s2) < 1e-9) continue;
+              P pt = isLL(la, lb, u, v);
+              if (L(u, v).inside(pt)) {
+                bool dup = false;
+                for (auto bp : brute_pts)
+                  if (close(bp.x, pt.x) && close(bp.y, pt.y)) dup = true;
+                if (!dup) brute_pts.push_back(pt);
+              }
+            }
+          }
+          req(brute_pts.size() == 2, "CH.getLineIntersect brute count");
+          bool match01 = (close(seg[0].x, brute_pts[0].x) && close(seg[0].y, brute_pts[0].y) &&
+                          close(seg[1].x, brute_pts[1].x) && close(seg[1].y, brute_pts[1].y));
+          bool match10 = (close(seg[0].x, brute_pts[1].x) && close(seg[0].y, brute_pts[1].y) &&
+                          close(seg[1].x, brute_pts[0].x) && close(seg[1].y, brute_pts[0].y));
+          req(match01 || match10, "CH.getLineIntersect points oracle");
+        }
+      }
+    }
     vector<PP> q;for(int i=0;i<12;i++)q.push_back({(int)(rng()%31)-15,(int)(rng()%31)-15});
     for(int i=0;i<12;i++)p[i]=q[i];sort(p,p+12,[](PP a,PP b){return a.x<b.x||(a.x==b.x&&a.y<b.y);});
     req(close(closest_pair(0,11),brute_pair(q)),"closestPair");
