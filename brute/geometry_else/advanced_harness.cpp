@@ -18,7 +18,16 @@ struct Point {
 double Cross(Point a, Point b) { return a.x*b.y-a.y*b.x; }
 
 #include "../../codebook/8_Geometry/center.cpp"
+namespace max_tri_quad_ns {
+int sign(double x) { return fabs(x) < eps ? 0 : (x > 0 ? 1 : -1); }
+#define SZ(a) ((int)(a).size())
+#define pb push_back
+#include "../../codebook/8_Geometry/_basic.cpp"
+#include "../../codebook/8_Geometry/convexHull.cpp"
 #include "../../codebook/8_Geometry/maxTriangleOfConvex.cpp"
+#undef SZ
+#undef pb
+}  // namespace max_tri_quad_ns
 #include "../../codebook/8_Geometry/minDistOfTwoConvex.cpp"
 #include "../../codebook/8_Geometry/rotatingSweepLine.cpp"
 
@@ -96,21 +105,68 @@ int main() {
       "polygon centroid");
 
   mt19937 rng(712367);
-  for (int n=3; n<=12; ++n) {
-    vector<Point> poly(n);
-    for (int i=0; i<n; ++i) {
-      double a=2*acos(-1.0)*i/n;
-      poly[i]={cos(a)*20, sin(a)*10};
+  auto check_tri_quad = [&](const vector<max_tri_quad_ns::P> &h,
+                            const string &tag) {
+    int n = int(h.size());
+    double want_tri = 0, want_quad = 0;
+    for (int i = 0; i < n; ++i)
+      for (int j = i + 1; j < n; ++j)
+        for (int k = j + 1; k < n; ++k) {
+          want_tri = max(want_tri,
+                         fabs((h[j] - h[i]) ^ (h[k] - h[i])) / 2);
+          for (int l = k + 1; l < n; ++l)
+            want_quad = max(want_quad,
+                            (fabs((h[j] - h[i]) ^ (h[k] - h[i])) +
+                             fabs((h[k] - h[i]) ^ (h[l] - h[i]))) / 2);
+        }
+    auto [got_tri, got_quad] = max_tri_quad_ns::max_tri_quad(h);
+    if (n < 3) req(got_tri == 0 && got_quad == 0, tag + " n<3");
+    if (n == 3) req(got_quad == 0, tag + " n==3");
+    req(close(got_tri, want_tri) && close(got_quad, want_quad), tag);
+  };
+  for (int n = 0; n <= 14; ++n) {
+    vector<max_tri_quad_ns::P> poly(n);
+    for (int i = 0; i < n; ++i) {
+      double a = 2 * acos(-1.0) * i / n;
+      poly[i] = {cos(a) * 20, sin(a) * 10};
     }
-    vector<Point> p=poly;
-    vector<int> res(n+1);
-    for (int i=0;i<n;++i) res[i]=i;
-    double want=0;
-    for (int i=0;i<n;++i) for (int j=i+1;j<n;++j)
-      for (int k=j+1;k<n;++k)
-        want=max(want, fabs(Cross(p[j]-p[i],p[k]-p[i]))/2);
-    req(close(ConvexHullMaxTriangleArea(p.data(),res.data(),n),want),
-        "maximum triangle");
+    check_tri_quad(poly, "max_tri_quad ellipse");
+  }
+  {
+    using P2 = max_tri_quad_ns::P;
+    vector<vector<P2>> fixed_cases = {
+      {{0, 0}, {4, 0}, {4, 4}, {0, 4}},
+      {{0, 0}, {10, 0}, {10, 3}, {0, 3}},
+      {{0, 0}, {7, 0}, {10, 5}, {3, 5}},
+      {{0, 0}, {1000, 1}, {1, 2}},
+      {},
+      {{0, 0}, {5, 0}, {8, 3}, {6, 9}, {1, 8}, {-2, 4}},
+    };
+    for (int i = 0; i < 5; ++i) {
+      double a = 2 * acos(-1.0) * i / 5;
+      fixed_cases[4].push_back({10 * cos(a), 10 * sin(a)});
+    }
+    for (size_t idx = 0; idx < fixed_cases.size(); ++idx) {
+      auto h = max_tri_quad_ns::convex(fixed_cases[idx]);
+      check_tri_quad(h, "max_tri_quad fixed " + to_string(idx));
+    }
+  }
+  for (int tc = 0; tc < 300; ++tc) {
+    using P2 = max_tri_quad_ns::P;
+    vector<P2> h;
+    while (int(h.size()) < 3 || int(h.size()) > 16) {
+      int m = 6 + int(rng() % 25);
+      vector<P2> pts(m);
+      for (int i = 0; i < m; ++i)
+        pts[i] = {double(int(rng() % 201) - 100),
+                  double(int(rng() % 201) - 100)};
+      if (tc >= 150) {
+        double ang = (rng() % 10000) * 2 * acos(-1.0) / 10000.0;
+        for (auto &pt : pts) pt = pt.rot(ang);
+      }
+      h = max_tri_quad_ns::convex(pts);
+    }
+    check_tri_quad(h, "max_tri_quad random");
   }
 
   Point a[]={{0,0},{1,0},{1,1},{0,1}};

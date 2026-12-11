@@ -89,8 +89,10 @@
 % \inputcode{Smart Pointer}{3_Data_Structure/Smart_Pointer.cpp}
 \inputcodeex{LiChaoST*}{3_Data_Structure/LiChaoST.cpp}%
 {Line container for integer $x\in[0,n)$, $O(\log n)$. Keeps the \textbf{maximum}; negate for minimum. IDs $\ne-1$; line values within $\pm\texttt{INF}$, arithmetic fits \texttt{ll}. For $n\le0$, insert is ignored, query returns \texttt{-INF}.}{examples/LiChaoST.cpp}[{插入整數斜截線求 $[0,n)$ 最大值（取負可求最小）}]
-\inputcodeex{XOR Basis}{3_Data_Structure/XOR_Basis.cpp}%
-{Inserts a 64-bit unsigned integer into a linear basis in $O(64)$. \texttt{basis[i]} has highest set bit $i$; a dependent value is discarded. Zero \texttt{basis} before each instance.}{examples/XOR_Basis.cpp}[{呼叫 \texttt{ins(x)} 將整數插入 64 位元線性基底}]
+\inputcodeex{XOR Basis (Prefix)}{3_Data_Structure/XOR_Basis.cpp}%
+{64-bit linear basis with greedy max-index timestamps in $O(64)$: supports ordinary \texttt{ins(x)} and online range $[l,r]$ \texttt{max\_xor(l)} / \texttt{can(x,l)} via prefix copies (or offline sorted by $r$ in $O(1)$ space). 0-base \texttt{pos}.}{examples/XOR_Basis.cpp}[{建立前綴線性基，在 $O(64)$ 查詢區間 $[l,r]$ 最大 XOR 與可否湊出 $x$}]
+\inputcodeex{SWAG (Two-Stack Queue)}{3_Data_Structure/SWAG.cpp}%
+{Sliding-window aggregation for any associative (even non-commutative, non-invertible) monoid in amortised $O(1)$ \texttt{push}/\texttt{pop}/\texttt{query}. Ideal for two-pointer GCD, matrix product, or knapsack DP.}{examples/SWAG.cpp}[{以對頂棧均攤 $O(1)$ 雙指針維護區間 GCD $=1$ 最短子陣列}]
 \inputcodeex{0-1 Trie}{3_Data_Structure/Trie01.cpp}%
 {Bitwise trie supporting insert/delete (\texttt{add(x,+1/-1)}) and \texttt{max\_xor(x)} in $O(B)$ ($B=30..64$). Use \texttt{clear()} to reuse reserved pool; never hold a node reference across \texttt{pb}.}{examples/Trie01.cpp}[{插入刪除數值、查詢最大 XOR 配對及 \texttt{clear} 清空}]
 \inputcodeex{Treap}{3_Data_Structure/Treap.cpp}%
@@ -244,8 +246,8 @@
 {Circumcentre, centroid, orthocentre (via the Euler line) and incentre, each $O(1)$. \textbf{Degenerate (collinear) input divides by zero.}}
 \inputcodedesc{Polygon Center}{8_Geometry/center.cpp}%
 {Area centroid of a nonzero-area simple polygon in $O(|p|)$ by signed-area weighting, so concave shapes are fine. Processes the whole vector; parameter \texttt{n} is unused.}
-\inputcodedesc{Maximum Triangle}{8_Geometry/maxTriangleOfConvex.cpp}%
-{Largest triangle inscribed in a convex polygon in $O(n^2)$: fix one vertex and advance the other two monotonically. Hull indices must be in cyclic order (CW or CCW).}
+\inputcodedesc{Maximum Triangle \& Quad}{8_Geometry/maxTriangleOfConvex.cpp}%
+{Largest inscribed triangle and quad in $O(n^2)$: returns \texttt{\{tri, quad\}} (0 if $n<3$ or $n<4$). 需傳 \texttt{convex()} 建的逆時針嚴格凸包 \texttt{vector<P>}（CW 會回 0）；若允許凹四邊形且凸包僅 3 點，答案改為大三角形減去內部點對三邊最小三角形。大整數精確 2 倍面積可改 \texttt{ll}。}
 \inputcodeex{Point in Polygon}{8_Geometry/PointInPolygon.cpp}%
 {Ray casting, $O(n)$ per query; works for any simple polygon (concave ok), CW or CCW. Returns 0 outside, 1 on the boundary, 2 strictly inside. Uses \texttt{double} with \texttt{eps}; no repeated adjacent vertices (zero-length edge divides by zero), do not repeat the first vertex.}{examples/PointInPolygon.cpp}[{對凹多邊形測試點在內部（2）、邊界（1）與凹口外部（0）}]
 \inputcodedesc{Circle}{8_Geometry/circle.cpp}%
